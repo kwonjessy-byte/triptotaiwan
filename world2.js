@@ -10,7 +10,6 @@ function jiufenStairY(z) {
   return 0.2 + ((4 - z) / 17) * 4.25;
 }
 
-// 🎈 거대 캐릭터 열기구 빌더 (곰돌이 / 고양이 / 무지개 줄무늬!)
 function createHotAirBalloon(col, type = 'stripe', scale = 1) {
   const g = new THREE.Group(), bm = new THREE.MeshStandardMaterial({ color: col, roughness: 0.65 });
   const env = at(new THREE.Mesh(new THREE.SphereGeometry(2.1, 20, 16), bm), 0, 4.6, 0); env.scale.set(1, 1.15, 1); env.castShadow = true; g.add(env);
@@ -31,40 +30,31 @@ function createHotAirBalloon(col, type = 'stripe', scale = 1) {
   g.scale.setScalar(scale); return g;
 }
 
-// =================================================
-// 1. 단수이 (淡水): 담강중 피아노 · 홍마오청 · 라오제 · 연인의 다리 노을!
-// =================================================
 function buildTamsui() {
   scene.fog = new THREE.FogExp2(0x7a443c, 0.009);
   worldGroup.add(createSkyDome([[0,'#2b2342'],[0.32,'#7a3e48'],[0.62,'#d97148'],[0.84,'#f6b868'],[1,'#8c4a38']]));
   worldGroup.add(new THREE.HemisphereLight(0xffd6a5, 0x4a2e2b, 0.88));
   const sun = at(new THREE.DirectionalLight(0xffa963, 1.35), 26, 16, -20); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); sun.shadow.camera.left = -22; sun.shadow.camera.right = 34; sun.shadow.camera.top = 22; sun.shadow.camera.bottom = -22; worldGroup.add(sun);
-  // 황금 석양 태양구
   worldGroup.add(at(new THREE.Mesh(new THREE.SphereGeometry(5.5, 20, 16), new THREE.MeshBasicMaterial({ color: 0xffd166, fog: false })), 46, 11, -38));
   particlesMesh = createAtmosphericParticles(0xffd97d, 100); worldGroup.add(particlesMesh);
 
   playerPos.set(0, 0.2, 7.2); playerYaw = Math.PI; camYaw = 0; camDist = 6.4;
 
-  // 단수이 강변 산책로 & 황금빛 강물
   const mainG = at(new THREE.Mesh(new THREE.BoxGeometry(20, 0.2, 26), new THREE.MeshStandardMaterial({ map: makeRichGroundTex('#b88970','#a3755d','#8c5f49',8,10,'tile') })), -1, 0.1, -2); mainG.receiveShadow = true; worldGroup.add(mainG);
   const river = at(new THREE.Mesh(new THREE.PlaneGeometry(60, 90), new THREE.MeshStandardMaterial({ color: 0x3b586e, roughness: 0.16, metalness: 0.5 })), 36, -0.35, -6); river.rotation.x = -Math.PI / 2; worldGroup.add(river);
 
-  // 홍마오청 붉은 벽돌 요새 (남서쪽) + 담강중학교 회랑 & 하얀 피아노 (북서쪽)!
   const fort = at(new THREE.Mesh(new THREE.BoxGeometry(6.5, 5.4, 6.5), new THREE.MeshStandardMaterial({ map: makeBuildingTex('#9e3223','#591a12',false) })), -9.5, 2.9, 3.5); fort.castShadow = true; worldGroup.add(fort);
   const fp = at(new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.85), new THREE.MeshBasicMaterial({ map: makeSignTex('淡水 紅毛城', '#241412', '#ffe082', '#d4a359', false) })), -6.2, 4.4, 3.5); fp.rotation.y = Math.PI / 2; worldGroup.add(fp);
 
-  // 영화 『말할 수 없는 비밀』 담강중 붉은 아치 회랑 & 하얀 그랜드 피아노!
   const sch = at(new THREE.Mesh(new THREE.BoxGeometry(5.5, 5.8, 7.5), new THREE.MeshStandardMaterial({ map: makeBuildingTex('#a83c2c','#6b2218',true) })), -10.2, 3.1, -7.5); worldGroup.add(sch);
   const sp = at(new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.85), new THREE.MeshBasicMaterial({ map: makeSignTex('淡江中學 · 琴房', '#211512', '#ffe8a3', '#d4a359', false) })), -7.4, 4.8, -7.5); sp.rotation.y = Math.PI / 2; worldGroup.add(sp);
-  // 하얀 피아노 조형물!
   const piano = new THREE.Group(), pw = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 });
   piano.add(at(new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.42, 1.1), pw), 0, 0.85, 0));
   piano.add(at(new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.08, 0.25), new THREE.MeshBasicMaterial({ color: 0x111 })), 0, 0.88, 0.52));
   [[-0.6,-0.4],[0.6,-0.4],[-0.6,0.4],[0.6,0.4]].forEach(([lx,lz]) => piano.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.65, 8), pw), lx, 0.32, lz)));
   worldGroup.add(at(piano, -6.8, 0.2, -7.5));
 
-  // 라오제 대왕 카스테라 & 아게이 노점 2개!
   const cake = createVendorStall({ signText: '淡水 古早味蛋糕', signBg: '#b85d19', awningCol: '#d97706', menuTitle: '淡水老街 · 現烤蛋糕', menuRows: [['原味古早味蛋糕', 'NT$ 100'], ['起司流心蛋糕', 'NT$ 130']], npcOpt: { shirt: 0xfef3c7, pants: 0x334155, hair: 0x2b1d18, apron: 0xb45309 }, propType: 'jipai' });
   cake.shop.rotation.y = Math.PI; worldGroup.add(at(cake.shop, 6.2, 0.2, 2.5));
   const mCk = at(createFloatingMarker(0xffd166), 5.4, 3.65, 2.5); worldGroup.add(mCk);
@@ -77,7 +67,6 @@ function buildTamsui() {
   registerNameplate(agei.npc, '노포', '阿昌伯', false, 2.35);
   interactables.push({ id: 'ageiUncle', type: 'npc', title: '🍜 阿昌伯 (단수이 아게이)', btn: '🍜 아게이 주문 퀴즈 [E]', pos: new THREE.Vector3(4.5, 0.2, -4.5), radius: 2.8, marker: mAg, mesh: agei.npc, fixedNpc: true });
 
-  // 하얀 연인의 다리 (情人橋) — 동쪽 강 위로 뻗은 하얀 아치교!
   const whSt = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 }), dkM = new THREE.MeshStandardMaterial({ color: 0x8c7a6b });
   for (let i = 0; i < 16; i++) {
     const x1 = 9 + (14 / 16) * i, x2 = x1 + 14 / 16, xm = (x1 + x2) / 2, y1 = tamsuiBridgeY(x1), y2 = tamsuiBridgeY(x2), ym = (y1 + y2) / 2, sl = Math.atan2(y2 - y1, 14 / 16), len = Math.hypot(14 / 16, y2 - y1) + 0.08;
@@ -85,7 +74,7 @@ function buildTamsui() {
   }
   const mast = at(new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.32, 9.5, 10), whSt), 16, 4.8, -11); mast.rotation.z = -0.22; worldGroup.add(mast);
   [-1.8, 1.8].forEach(dz => worldGroup.add(at(new THREE.Mesh(new THREE.TorusGeometry(7.0, 0.2, 10, 32, Math.PI), whSt), 16, 0.2, -11 + dz)));
-  const endDeck = at(new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 0.3, 18), dkM), 24.5, 0.15, -11); worldGroup.add(endDeck);
+  worldGroup.add(at(new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 0.3, 18), dkM), 24.5, 0.15, -11));
 
   [[-4, 8.5], [-4, -12.5], [3, -13.5]].forEach(([x, z]) => worldGroup.add(at(createLushBanyanTree(0.95), x, 0.2, z)));
   [[2, 7.5], [-2, -2]].forEach(([x, z]) => worldGroup.add(at(createWoodBench(), x, 0.2, z)));
@@ -102,9 +91,6 @@ function buildTamsui() {
   });
 }
 
-// =================================================
-// 2. 이란 (宜蘭): 와이아오 서핑 · 거북이섬 · 자오시 온천 · 지미 공원!
-// =================================================
 function buildYilan() {
   scene.fog = new THREE.FogExp2(0xa5dce8, 0.0065);
   worldGroup.add(createSkyDome([[0,'#1a659e'],[0.45,'#5ec2d9'],[0.8,'#c8edf5'],[1,'#e6f6f7']]));
@@ -115,22 +101,18 @@ function buildYilan() {
 
   playerPos.set(0, 0.2, 8.2); playerYaw = Math.PI; camYaw = 0; camDist = 6.4;
 
-  // 검은 모래 와이아오 서핑 해변(동쪽) + 마을(서쪽) + 태평양 바다 & 거북이섬(龜山島)!
   const town = at(new THREE.Mesh(new THREE.BoxGeometry(14, 0.2, 32), new THREE.MeshStandardMaterial({ map: makeRichGroundTex('#c7b9a3','#b8a890','#a6967e',6,12,'tile') })), -3.5, 0.1, -3); town.receiveShadow = true; worldGroup.add(town);
   const blackSand = at(new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.2, 32), new THREE.MeshStandardMaterial({ map: makeRichGroundTex('#4a4644','#3d3938','#595452',3,12,'sand') })), 6.8, 0.1, -3); blackSand.receiveShadow = true; worldGroup.add(blackSand);
   const ocean = at(new THREE.Mesh(new THREE.PlaneGeometry(80, 110), new THREE.MeshStandardMaterial({ color: 0x168aad, roughness: 0.15, metalness: 0.35 })), 48, -0.3, -4); ocean.rotation.x = -Math.PI / 2; worldGroup.add(ocean);
 
-  // 진짜 거북이 모양 귀산다오 (龜山島)!
   const turtle = new THREE.Group(), tm = new THREE.MeshStandardMaterial({ color: 0x386641, roughness: 0.9 });
   const shell = at(new THREE.Mesh(new THREE.SphereGeometry(7.5, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), tm), 0, 0, 0); shell.scale.set(1.2, 0.72, 1.75); turtle.add(shell);
   turtle.add(at(new THREE.Mesh(new THREE.SphereGeometry(2.6, 12, 10), tm), 0, 1.8, -12.5));
   worldGroup.add(at(turtle, 38, -0.4, -8));
 
-  // 서핑보드 3개
   [0xff6b6b, 0xffd166, 0x4cc9f0].forEach((c, i) => { const sb = at(new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.8, 0.08), new THREE.MeshStandardMaterial({ color: c })), 8.4, 1.0, 2.5 + i * 1.4); sb.rotation.z = 0.15; worldGroup.add(sb); });
 
-  // 자오시 노천 족욕 온천 (북서쪽: 돌 욕조 + 파란 온천수 + 피어오르는 하얀 김!)
-  const spaRim = at(new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.65, 5.2), new THREE.MeshStandardMaterial({ color: 0x7c746a })), -6.8, 0.42, -12.5); worldGroup.add(spaRim);
+  worldGroup.add(at(new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.65, 5.2), new THREE.MeshStandardMaterial({ color: 0x7c746a })), -6.8, 0.42, -12.5));
   worldGroup.add(at(new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.68, 4.4), new THREE.MeshStandardMaterial({ color: 0x72efdd, roughness: 0.1, transparent: true, opacity: 0.82 })), -6.8, 0.43, -12.5));
   worldGroup.add(at(new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.85), new THREE.MeshBasicMaterial({ map: makeSignTex('礁溪 露天溫泉', '#28523d', '#ffe8a3', '#d4a359', false) })), -6.8, 2.4, -15.2));
   for (let i = 0; i < 6; i++) {
@@ -138,19 +120,16 @@ function buildYilan() {
     worldGroup.add(steam); extraAnimObjs.push({ mesh: steam, type: 'steam', baseY: steam.position.y, phase: i });
   }
 
-  // 지미 동화 공원 (북동쪽: 하늘에 떠 있는 동화 기차 + 알록달록 여행가방!)
   const jTrain = at(createRailVehicle(0x457b9d, 0xf4a261, '幾米 星空火車', 2), 4.5, 3.8, -15.5); jTrain.rotation.y = Math.PI / 2; worldGroup.add(jTrain);
   extraAnimObjs.push({ mesh: jTrain, type: 'bob', baseY: 3.8, phase: 0 });
   [0xe76f51, 0x2a9d8f, 0xe9c46a].forEach((c, i) => worldGroup.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.55, 0.35), new THREE.MeshStandardMaterial({ color: c })), 1.5 + i * 1.1, 0.48, -15.2)));
 
-  // 반짝이는 잃어버린 빨간 여행가방 (남쪽 입구)
   const lostBag = new THREE.Group();
   lostBag.add(new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.42, 0.25), new THREE.MeshStandardMaterial({ color: 0xe63946, emissive: 0x7a1212, emissiveIntensity: 0.5 })));
   lostBag.add(new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.02, 8, 16), new THREE.MeshBasicMaterial({ color: 0xffe066 })));
   worldGroup.add(at(lostBag, -1.5, 0.95, 9.0)); specialObjs.charm = lostBag;
   interactables.push({ id: 'charm', type: 'item', btn: '🧳 반짝이는 빨간 여행가방 줍기 [E]', pos: new THREE.Vector3(-1.5, 0.2, 9.0), radius: 2.5 });
 
-  // 파전 & 금귤차 노점 2개!
   const scShop = createVendorStall({ signText: '宜蘭 三星蔥油餅', signBg: '#2d6a4f', awningCol: '#40916c', menuTitle: '宜蘭名產 · 蔥油餅', menuRows: [['三星蔥油餅加蛋', 'NT$ 45'], ['雙蛋蔥油餅', 'NT$ 55']], npcOpt: { shirt: 0xd8f3dc, pants: 0x334155, hair: 0x2b1d18, apron: 0x1b4332 }, propType: 'jipai' });
   worldGroup.add(at(scShop.shop, -5.8, 0.2, 2.5));
   const mSc = at(createFloatingMarker(0xffd166), -5.0, 3.65, 2.5); worldGroup.add(mSc);
@@ -176,9 +155,6 @@ function buildYilan() {
   });
 }
 
-// =================================================
-// 3. 지우펀 (九份): 걸어 올라가는 홍등 계단길 · 아메이 찻집 · 야경!
-// =================================================
 function buildJiufen() {
   scene.fog = new THREE.FogExp2(0x211419, 0.015);
   worldGroup.add(createSkyDome([[0,'#090b18'],[0.4,'#1c1830'],[0.72,'#3d1e2a'],[1,'#1e1217']]));
@@ -188,7 +164,6 @@ function buildJiufen() {
 
   playerPos.set(0, 0.2, 10.5); playerYaw = Math.PI; camYaw = 0; camDist = 6.2;
 
-  // 입구 라오제(남쪽 평지) + 직접 걸어 올라가는 수치루 돌계단길(z: 4 -> -13, 높이 0.2 -> 4.45!) + 정상 전망대!
   const lower = at(new THREE.Mesh(new THREE.BoxGeometry(12, 0.4, 10), new THREE.MeshStandardMaterial({ map: makeRichGroundTex('#6b5e58','#5c504b','#4d423e',5,5,'tile') })), 0, 0, 8.5); lower.receiveShadow = true; worldGroup.add(lower);
   const stMat = new THREE.MeshStandardMaterial({ color: 0x635853, roughness: 0.9 });
   for (let i = 0; i < 18; i++) {
@@ -197,18 +172,15 @@ function buildJiufen() {
   }
   const topDeck = at(new THREE.Mesh(new THREE.BoxGeometry(14, 4.6, 8), new THREE.MeshStandardMaterial({ map: makeRichGroundTex('#6e5c52','#5e4d44','#4a3c35',6,4,'tile') })), 0, 2.15, -16.5); topDeck.receiveShadow = true; worldGroup.add(topDeck);
 
-  // 양쪽 지우펀 목조 상가 + 3층 다층 아메이 찻집 (阿妹茶樓) + 수백 개 빛나는 붉은 홍등!
   [-7.2, 7.2].forEach(bx => {
     for (let z = 8; z >= -14; z -= 5.5) {
       const y = jiufenStairY(z);
-      const b = at(new THREE.Mesh(new THREE.BoxGeometry(4.2, 6.2, 5.2), new THREE.MeshStandardMaterial({ map: makeBuildingTex('#5e3429','#331a14',true) })), bx, y + 3.0, z); worldGroup.add(b);
-      // 층층이 매달린 붉은 홍등!
+      worldGroup.add(at(new THREE.Mesh(new THREE.BoxGeometry(4.2, 6.2, 5.2), new THREE.MeshStandardMaterial({ map: makeBuildingTex('#5e3429','#331a14',true) })), bx, y + 3.0, z));
       const lx = bx < 0 ? -4.8 : 4.8;
       const l = at(new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff3b30 })), lx, y + 3.8, z); l.scale.set(1, 1.3, 1); worldGroup.add(l);
       extraAnimObjs.push({ mesh: l, type: 'sway', baseX: lx, phase: z });
     }
   });
-  // 계단 위를 가로지르는 황홀한 붉은 홍등 천장 줄!
   for (let z = 9; z >= -15; z -= 3.0) {
     const y = jiufenStairY(z) + 4.4;
     for (let x = -3.6; x <= 3.6; x += 1.8) {
@@ -217,10 +189,8 @@ function buildJiufen() {
     worldGroup.add(at(new THREE.PointLight(0xff6b35, 0.9, 10), 0, y - 0.5, z));
   }
 
-  // 아메이 찻집 (阿妹茶樓) 랜드마크 현판!
   const teaSign = at(new THREE.Mesh(new THREE.PlaneGeometry(3.8, 1.05), new THREE.MeshBasicMaterial({ map: makeSignTex('阿 妹 茶 樓', '#7a1914', '#ffe082', '#d9a441', false) })), -5.0, jiufenStairY(-10.5) + 4.2, -10.5); teaSign.rotation.y = Math.PI / 2; worldGroup.add(teaSign);
 
-  // 지우펀 6명 NPC (입구 우산 → 위위안 → 땅콩아이스크림 → 홍등장인 → 아메이찻집 → 정상 전망대!)
   addNPC({ id: 'umbrellaGirl', badge: '우산', shortName: '小雨', title: '☔ 小雨 (우산 가게 소녀)', btn: '☔ 우산 회화 퀴즈 [E]', pos: new THREE.Vector3(-3.6, jiufenStairY(8.5), 8.5), rot: Math.PI / 2, look: { shirt: 0x38bdf8, pants: 0x1e293b, hair: 0x261c18 } });
   addNPC({ id: 'taroAuntie', badge: '위위안', shortName: '芋圓阿姨', title: '🍡 芋圓阿姨 (위위안 아주머니)', btn: '🍡 위위안 주문 퀴즈 [E]', pos: new THREE.Vector3(3.8, jiufenStairY(5.0), 5.0), rot: -Math.PI / 2, look: { shirt: 0xf4a261, pants: 0x262930, hair: 0x2b1d18, apron: 0x9e2b21 } });
   addNPC({ id: 'iceRollBoy', badge: '아이스크림', shortName: '阿宏', title: '🌯 阿宏 (땅콩 아이스크림)', btn: '🌯 不要香菜 퀴즈 [E]', pos: new THREE.Vector3(-3.6, jiufenStairY(1.5), 1.5), rot: Math.PI / 2, look: { shirt: 0xfef3c7, pants: 0x334155, hair: 0x1c1714, hat: 0x9e3223 } });
@@ -229,15 +199,12 @@ function buildJiufen() {
   addNPC({ id: 'nightLooker', badge: '전망대', shortName: '阿凱', title: '🌃 阿凱 (지우펀 야경 전망대)', btn: '🌃 야경 사진 부탁 퀴즈 [E]', pos: new THREE.Vector3(1.5, jiufenStairY(-16.0), -16.0), rot: 0, look: { shirt: 0xa855f7, pants: 0x1e293b, hair: 0x221a16 } });
 
   [{ id: 'jf_gate', name: '지우펀 입구 홍등', pos: new THREE.Vector3(3.2, jiufenStairY(9.5), 9.5) }, { id: 'jf_stairs', name: '수치루 계단 홍등', pos: new THREE.Vector3(0, jiufenStairY(-2.5), -2.5) }, { id: 'jf_tea', name: '아메이 찻집 홍등', pos: new THREE.Vector3(-4.2, jiufenStairY(-12.0), -12.0) }, { id: 'jf_view', name: '정상 야경 홍등', pos: new THREE.Vector3(-2.2, jiufenStairY(-16.5), -16.5) }].forEach(c => {
-    const l = at(new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 10), new THREE.MeshBasicMaterial({ color: 0xff4d4d })), c.pos.x, c.pos.y + 1.0, c.pos.z); worldGroup.add(l);
+    worldGroup.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 10), new THREE.MeshBasicMaterial({ color: 0xff4d4d })), c.pos.x, c.pos.y + 1.0, c.pos.z));
     const m = at(createFloatingMarker(0xffd166), c.pos.x, c.pos.y + 1.75, c.pos.z); worldGroup.add(m);
     interactables.push({ id: c.id, type: 'col', colKind: 'stamp', label: c.name, btn: `🏮 ${c.name} 불 켜기 [E]`, pos: c.pos, radius: 2.4, marker: m });
   });
 }
 
-// =================================================
-// 4. 타이동 (台東): 거대 캐릭터 열기구 & 직접 탑승 비행 · 버랑다다오 · 철화촌!
-// =================================================
 function buildTaitung() {
   scene.fog = new THREE.FogExp2(0x9ed9c8, 0.0065);
   worldGroup.add(createSkyDome([[0,'#1e6091'],[0.42,'#52b69a'],[0.75,'#d9ed92'],[1,'#99d98c']]));
@@ -248,32 +215,26 @@ function buildTaitung() {
 
   playerPos.set(0, 0.2, 8.8); playerYaw = Math.PI; camYaw = 0; camDist = 6.8;
 
-  // 드넓은 루예 고원 초록 초원 + 동쪽 황금 논밭(버랑다다오) + 북쪽 철화촌 나무 광장!
   const highland = at(new THREE.Mesh(new THREE.BoxGeometry(28, 0.2, 34), new THREE.MeshStandardMaterial({ map: makeRichGroundTex('#58944c','#48803d','#6da85e',10,12,'grass') })), -1, 0.1, -3); highland.receiveShadow = true; worldGroup.add(highland);
-  const riceField = at(new THREE.Mesh(new THREE.BoxGeometry(11, 0.22, 16), new THREE.MeshStandardMaterial({ map: makeRichGroundTex('#d9b44a','#c9a23a','#e8c968',5,7,'grass') })), 8.2, 0.11, -5.5); worldGroup.add(riceField);
-  const tiehuaPlaza = at(new THREE.Mesh(new THREE.BoxGeometry(16, 0.24, 9), new THREE.MeshStandardMaterial({ map: makeRichGroundTex('#6b5344','#594336','#7d6352',6,4,'tile') })), -4.5, 0.12, -14.5); worldGroup.add(tiehuaPlaza);
+  worldGroup.add(at(new THREE.Mesh(new THREE.BoxGeometry(11, 0.22, 16), new THREE.MeshStandardMaterial({ map: makeRichGroundTex('#d9b44a','#c9a23a','#e8c968',5,7,'grass') })), 8.2, 0.11, -5.5));
+  worldGroup.add(at(new THREE.Mesh(new THREE.BoxGeometry(16, 0.24, 9), new THREE.MeshStandardMaterial({ map: makeRichGroundTex('#6b5344','#594336','#7d6352',6,4,'tile') })), -4.5, 0.12, -14.5));
 
-  // 🎈 하늘에 둥실둥실 떠 있는 거대 캐릭터 열기구들 (곰돌이 · 고양이 · 무지개!)
   const bearB = at(createHotAirBalloon(0xe76f51, 'bear', 1.25), -10.5, 7.5, 7.5); worldGroup.add(bearB); extraAnimObjs.push({ mesh: bearB, type: 'bob', baseY: 7.5, phase: 0 });
   const catB = at(createHotAirBalloon(0x4cc9f0, 'cat', 1.15), -2.5, 9.0, -3.5); worldGroup.add(catB); extraAnimObjs.push({ mesh: catB, type: 'bob', baseY: 9.0, phase: 2.1 });
   const strB = at(createHotAirBalloon(0xf4a261, 'stripe', 1.0), 4.5, 11.0, -14.0); worldGroup.add(strB); extraAnimObjs.push({ mesh: strB, type: 'bob', baseY: 11.0, phase: 4.0 });
 
-  // ⭐ 내가 직접 탈 수 있는 탑승용 열기구 (지상에 대기!)
   balloonObj = at(createHotAirBalloon(0xe63946, 'bear', 1.05), -7.5, 0.2, 2.0); worldGroup.add(balloonObj);
   const mBl = at(createFloatingMarker(0x38bdf8), -7.5, 2.1, 2.0); worldGroup.add(mBl);
   interactables.push({ id: 'ride_balloon', type: 'balloon', btn: '🎈 열기구 타고 타이동 하늘 날기! [E]', pos: new THREE.Vector3(-7.5, 0.2, 2.0), radius: 2.7, marker: mBl });
 
-  // 금성무 나무 (金城武樹)
   worldGroup.add(at(createLushBanyanTree(1.65), 9.2, 0.22, -6.8));
 
-  // 철화촌 (鐵花村) 수십 개 알록달록 손그림 미니 열기구 등불!
   const miniCols = [0xff6b6b, 0xffd166, 0x4cc9f0, 0x86efac, 0xc084fc, 0xf4a261];
   for (let x = -10; x <= 1; x += 2.2) for (let z = -17.5; z <= -12.0; z += 2.6) {
     const ml = at(new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 8), new THREE.MeshBasicMaterial({ color: miniCols[Math.abs(Math.round(x + z)) % miniCols.length] })), x, 3.8 + (Math.abs(x) % 2) * 0.4, z); ml.scale.set(1, 1.25, 1); worldGroup.add(ml);
   }
   worldGroup.add(at(new THREE.Mesh(new THREE.PlaneGeometry(4.2, 0.95), new THREE.MeshBasicMaterial({ map: makeSignTex('台東 鐵花村 音樂聚落', '#23192d', '#ffe066', '#c084fc', false) })), -4.5, 3.6, -18.5));
 
-  // 츠상 도시락 & 석가 과일 노점 2개!
   const bShop = createVendorStall({ signText: '台東 池上木片便當', signBg: '#8c4a23', awningCol: '#b86228', menuTitle: '台東池上 · 招牌便當', menuRows: [['招牌池上便當', 'NT$ 95'], ['控肉池上便當', 'NT$ 100']], npcOpt: { shirt: 0xfef3c7, pants: 0x3b332d, hair: 0x2b1d18, apron: 0x6b3e26 }, propType: 'soup' });
   bShop.shop.rotation.y = Math.PI; worldGroup.add(at(bShop.shop, 6.8, 0.2, 5.5));
   const mBn = at(createFloatingMarker(0xffd166), 6.0, 3.65, 5.5); worldGroup.add(mBn);
@@ -297,9 +258,6 @@ function buildTaitung() {
   });
 }
 
-// =================================================
-// world.js 확장 후킹 (기존 3도시 무손상 + 신규 4도시 완벽 연결!)
-// =================================================
 const _origBuild = buildCityWorld;
 buildCityWorld = function (cityId) {
   extraAnimObjs = []; balloonObj = null; balloonRiding = false;
@@ -416,7 +374,6 @@ updateCompassAndMinimap = function () {
   ctx.fillStyle = '#ff4d4d'; ctx.beginPath(); ctx.arc(tx(playerPos.x), ty(playerPos.z), 4.5, 0, Math.PI * 2); ctx.fill();
 };
 
-// 열기구 비행 & 신규 4도시 애니메이션 후킹
 const _origAnim = animate;
 animate = function () {
   const t = performance.now() * 0.001;
@@ -445,4 +402,4 @@ animate = function () {
   }
   _origAnim();
 };
-```
+window.animate = animate;
