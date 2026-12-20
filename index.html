@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>대만 산책 일기 v2 · 台灣散步日記</title>
+<title>대만 산책 일기 · 台灣散步日記 (7도시 완전판)</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css" />
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&display=swap');
@@ -17,44 +17,55 @@
 
   #title-screen {
     position: fixed; inset: 0; z-index: 100;
-    background: radial-gradient(circle at 50% 12%, rgba(214,102,54,0.24), transparent 52%), linear-gradient(180deg, #120d11 0%, #1e1418 55%, #110d11 100%);
-    overflow-y: auto; padding: 24px 18px 44px; touch-action: pan-y;
+    background: radial-gradient(circle at 50% 10%, rgba(214,102,54,0.24), transparent 50%), linear-gradient(180deg, #120d11 0%, #1e1418 55%, #110d11 100%);
+    overflow-y: auto; padding: 22px 18px 50px; touch-action: pan-y;
   }
   #title-screen.hidden { display: none; }
   .stars { position: fixed; inset: 0; pointer-events: none; opacity: 0.68; background-image: radial-gradient(2px 2px at 14% 18%, #f8e3b4, transparent), radial-gradient(2px 2px at 28% 9%, #e8a87c, transparent), radial-gradient(2px 2px at 72% 14%, #f8e3b4, transparent), radial-gradient(2px 2px at 86% 24%, #f4c27a, transparent); }
-  .title-frame { position: relative; max-width: 840px; margin: 0 auto; }
-  .logo-area { text-align: center; margin-bottom: 16px; }
-  .logo-lanterns { font-size: 19px; letter-spacing: 14px; margin-bottom: 6px; }
-  .logo-main { display: inline-block; padding: 10px 26px; border: 3px solid #d49a56; outline: 2px solid #593927; outline-offset: 4px; background: rgba(34,19,18,0.92); box-shadow: 0 7px 0 #090607; }
-  .logo-main h1 { font-size: clamp(22px, 5vw, 36px); color: #ffe8b3; text-shadow: 3px 3px 0 #7a261a; letter-spacing: 4px; }
-  .logo-sub { margin-top: 6px; font-size: 12px; color: #d6a46c; letter-spacing: 3px; font-family: 'Noto Serif TC', serif; }
+  .title-frame { position: relative; max-width: 960px; margin: 0 auto; }
+  .logo-area { text-align: center; margin-bottom: 14px; }
+  .logo-lanterns { font-size: 18px; letter-spacing: 10px; margin-bottom: 5px; }
+  .logo-main { display: inline-block; padding: 9px 24px; border: 3px solid #d49a56; outline: 2px solid #593927; outline-offset: 4px; background: rgba(34,19,18,0.92); box-shadow: 0 7px 0 #090607; }
+  .logo-main h1 { font-size: clamp(21px, 4.5vw, 34px); color: #ffe8b3; text-shadow: 3px 3px 0 #7a261a; letter-spacing: 3px; }
+  .logo-sub { margin-top: 5px; font-size: 11.5px; color: #d6a46c; letter-spacing: 2px; font-family: 'Noto Serif TC', serif; }
 
-  .profile-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: rgba(30,19,17,0.88); border: 2px solid #8a6240; padding: 10px 14px; margin-bottom: 15px; }
+  .profile-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: rgba(30,19,17,0.88); border: 2px solid #8a6240; padding: 10px 14px; margin-bottom: 14px; }
   .nick-wrap { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #f0c98d; }
   .nick-input { font-family: 'Galmuri11', monospace; font-size: 13px; padding: 5px 9px; width: 132px; background: #140d0c; border: 1.5px solid #d49a56; color: #fff6e0; outline: none; }
   .total-score-box { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: #ffe38f; }
   .summary-open-btn { font-family: 'Galmuri11', monospace; font-size: 11.5px; padding: 7px 11px; background: #2f6e52; border: 2px solid #a7f3d0; color: #fff; cursor: pointer; box-shadow: 0 3px 0 #133626; }
   .ai-set-btn { font-family: 'Galmuri11', monospace; font-size: 11.5px; padding: 7px 11px; background: #4a326b; border: 2px solid #d8b4fe; color: #fff; cursor: pointer; box-shadow: 0 3px 0 #231438; }
 
-  .stage-list { display: flex; flex-direction: column; gap: 13px; }
-  .stage-banner { position: relative; min-height: 112px; display: flex; align-items: center; justify-content: space-between; padding: 13px 18px; border: 3px solid #d49a56; box-shadow: 0 5px 0 #090607; cursor: pointer; transition: transform 0.14s, border-color 0.15s; }
-  .stage-banner:hover { transform: translateX(6px); border-color: #ffe299; box-shadow: 0 5px 0 #090607, 0 0 22px rgba(235,145,65,0.34); }
-  .b-taipei { background: linear-gradient(90deg, #2b1817 0%, #3a201b 55%, #231921 100%); }
-  .b-tainan { background: linear-gradient(90deg, #2e1915 0%, #44231b 55%, #262119 100%); }
-  .b-kaohsiung { background: linear-gradient(90deg, #13222e 0%, #1c3445 55%, #162630 100%); }
-  .cursor-arrow { font-size: 18px; color: #ffd166; margin-right: 12px; animation: nudge 0.9s infinite; }
-  @keyframes nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(5px); } }
-  .stage-left { display: flex; align-items: center; }
-  .stage-info .st-num { font-size: 11px; color: #e5a358; letter-spacing: 1.5px; margin-bottom: 3px; }
-  .stage-info .st-title { font-size: 23px; color: #fff2d6; text-shadow: 2px 2px 0 #1a0d0b; display: flex; align-items: baseline; gap: 10px; }
-  .stage-info .st-zh { font-family: 'Noto Serif TC', serif; font-size: 16px; color: #f0b86e; }
-  .stage-info .st-desc { font-size: 11.5px; color: #d9c2a9; margin-top: 4px; line-height: 1.4; }
-  .stage-meta { font-size: 11px; color: #ffd166; margin-top: 5px; }
-  .stage-right { display: flex; align-items: center; gap: 14px; }
-  .stage-art { width: 106px; height: 82px; flex-shrink: 0; }
-  .stage-go { font-size: 13px; padding: 8px 14px; border: 2px solid #ffd166; background: #b53d28; color: #fff8e7; box-shadow: 0 3px 0 #4d150c; white-space: nowrap; }
+  .chapter-label { font-size: 12px; color: #f0b86e; letter-spacing: 1.5px; margin: 14px 0 8px; display: flex; align-items: center; gap: 8px; }
+  .chapter-label::after { content: ''; flex: 1; height: 1px; background: rgba(212,154,86,0.35); }
+  .new-pill { background: #c93b2b; color: #ffe8a3; font-size: 10px; padding: 2px 7px; border: 1px solid #ffd166; }
+
+  .stage-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(390px, 1fr)); gap: 11px; }
+  @media (max-width: 460px) { .stage-grid { grid-template-columns: 1fr; } }
+
+  .stage-banner { position: relative; min-height: 104px; display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; border: 2.5px solid #d49a56; box-shadow: 0 4px 0 #090607; cursor: pointer; transition: transform 0.14s, border-color 0.15s; gap: 8px; }
+  .stage-banner:hover { transform: translateY(-3px); border-color: #ffe299; box-shadow: 0 6px 0 #090607, 0 0 18px rgba(235,145,65,0.34); }
+  .b-taipei { background: linear-gradient(95deg, #2b1817 0%, #3a201b 60%, #231921 100%); }
+  .b-tainan { background: linear-gradient(95deg, #2e1915 0%, #44231b 60%, #262119 100%); }
+  .b-kaohsiung { background: linear-gradient(95deg, #13222e 0%, #1c3445 60%, #162630 100%); }
+  .b-tamsui { background: linear-gradient(95deg, #331c1a 0%, #4f2c22 60%, #2b1d2b 100%); }
+  .b-yilan { background: linear-gradient(95deg, #122629 0%, #1c3c3e 60%, #1a2926 100%); }
+  .b-jiufen { background: linear-gradient(95deg, #241315 0%, #3d1818 60%, #171421 100%); }
+  .b-taitung { background: linear-gradient(95deg, #1a291b 0%, #294225 60%, #1c2e38 100%); }
+
+  .stage-left { display: flex; align-items: center; min-width: 0; }
+  .cursor-arrow { font-size: 14px; color: #ffd166; margin-right: 9px; flex-shrink: 0; }
+  .stage-info { min-width: 0; }
+  .stage-info .st-num { font-size: 10px; color: #e5a358; letter-spacing: 1px; margin-bottom: 2px; }
+  .stage-info .st-title { font-size: 20px; color: #fff2d6; text-shadow: 2px 2px 0 #1a0d0b; display: flex; align-items: baseline; gap: 8px; }
+  .stage-info .st-zh { font-family: 'Noto Serif TC', serif; font-size: 14.5px; color: #f0b86e; }
+  .stage-info .st-desc { font-size: 11px; color: #d9c2a9; margin-top: 3px; line-height: 1.38; }
+  .stage-meta { font-size: 10.5px; color: #ffd166; margin-top: 4px; }
+  .stage-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .stage-art { width: 82px; height: 66px; flex-shrink: 0; }
+  .stage-go { font-size: 11.5px; padding: 7px 11px; border: 2px solid #ffd166; background: #b53d28; color: #fff8e7; box-shadow: 0 3px 0 #4d150c; white-space: nowrap; }
   .stage-go.cleared { background: #2c7a4b; border-color: #a7f3d0; box-shadow: 0 3px 0 #133b23; }
-  @media (max-width: 640px) { .stage-art { display: none; } .stage-banner { padding: 13px; } .stage-info .st-title { font-size: 19px; } }
+  @media (max-width: 560px) { .stage-art { display: none; } }
 
   #game-stage { position: fixed; inset: 0; z-index: 1; }
   #nameplate-layer { position: fixed; inset: 0; z-index: 20; pointer-events: none; overflow: hidden; }
@@ -162,16 +173,16 @@
 
   .modal-backdrop { position: fixed; inset: 0; z-index: 120; background: rgba(12,8,8,0.8); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 16px; touch-action: pan-y; }
   .modal-backdrop.open { display: flex; }
-  .vintage-modal { width: min(600px, 100%); max-height: 90vh; overflow-y: auto; background: #211614; border: 3px solid #e0a458; outline: 2px solid #593927; outline-offset: 4px; box-shadow: 0 18px 50px rgba(0,0,0,0.75); padding: 20px; }
+  .vintage-modal { width: min(640px, 100%); max-height: 90vh; overflow-y: auto; background: #211614; border: 3px solid #e0a458; outline: 2px solid #593927; outline-offset: 4px; box-shadow: 0 18px 50px rgba(0,0,0,0.75); padding: 20px; }
   .vm-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px dashed #7a563b; padding-bottom: 10px; margin-bottom: 12px; gap: 8px; }
   .vm-head h2 { font-size: 18px; color: #ffe399; }
   .sec-label { font-size: 12px; color: #e09f4f; margin: 13px 0 8px; }
-  .word-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
-  .word-card { background: rgba(45,29,24,0.92); border: 1.5px solid #8a6240; padding: 9px 10px; cursor: pointer; }
+  .word-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 8px; }
+  .word-card { background: rgba(45,29,24,0.92); border: 1.5px solid #8a6240; padding: 8px 9px; cursor: pointer; }
   .word-card.locked { opacity: 0.4; cursor: default; }
-  .wc-zh { font-family: 'Noto Serif TC', serif; font-size: 17.5px; color: #ffffff; font-weight: 900; }
-  .wc-read { font-size: 10.5px; color: #ffd166; margin-top: 3px; }
-  .wc-ko { font-size: 11.5px; font-weight: 700; color: #bfe8f7; margin-top: 2px; }
+  .wc-zh { font-family: 'Noto Serif TC', serif; font-size: 17px; color: #ffffff; font-weight: 900; }
+  .wc-read { font-size: 10px; color: #ffd166; margin-top: 3px; }
+  .wc-ko { font-size: 11px; font-weight: 700; color: #bfe8f7; margin-top: 2px; }
   .checklist { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
   .chk-item { display: flex; justify-content: space-between; padding: 8px 10px; background: rgba(36,24,20,0.88); border: 1px solid #6b4c35; gap: 8px; }
   .chk-item.done { border-color: #6bbf7b; color: #bbf7d0; }
@@ -188,16 +199,16 @@
   .pc-btn.alt { background: #382520; border-color: #c99254; box-shadow: 0 4px 0 #170e0c; }
 
   .rank-banner { background: rgba(181,69,46,0.22); border: 2px solid #f0b86e; padding: 14px; text-align: center; margin-bottom: 14px; }
-  .rank-grade { font-size: 30px; color: #ffe066; text-shadow: 3px 3px 0 #7a261a; }
-  .rank-score { font-size: 15px; color: #fff; margin: 4px 0; }
-  .city-score-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-  .cs-box { background: rgba(20,13,12,0.7); border: 1px solid #8a6240; padding: 8px; font-size: 11.5px; }
-  .cs-val { font-size: 15px; color: #ffd166; margin-top: 3px; }
+  .rank-grade { font-size: 28px; color: #ffe066; text-shadow: 3px 3px 0 #7a261a; }
+  .rank-score { font-size: 14.5px; color: #fff; margin: 4px 0; }
+  .city-score-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 7px; margin-top: 10px; }
+  .cs-box { background: rgba(20,13,12,0.72); border: 1px solid #8a6240; padding: 7px; font-size: 11px; }
+  .cs-val { font-size: 14px; color: #ffd166; margin-top: 2px; }
   .review-box { background: rgba(28,18,16,0.92); border: 2px solid #c99254; padding: 14px; margin-top: 12px; text-align: center; }
   .review-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
   .ai-guide-box { background: rgba(30,18,44,0.75); border: 1.5px solid #a855f7; padding: 12px; font-size: 12px; line-height: 1.75; color: #ede9fe; margin-bottom: 12px; }
   .ai-key-input { width: 100%; font-family: monospace; font-size: 13px; padding: 9px 10px; background: #120b18; border: 2px solid #c084fc; color: #fff; outline: none; user-select: text; }
-  @media (max-width: 520px) { .review-opts, .city-score-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .review-opts { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -210,10 +221,10 @@
   <div class="stars"></div>
   <div class="title-frame">
     <div class="logo-area">
-      <div class="logo-lanterns">🏮 ⛩️ ⛴️</div>
+      <div class="logo-lanterns">🏮 ⛩️ ⛴️ 🌅 🏄 🏮 🎈</div>
       <div class="logo-main">
-        <h1>대만 산책 일기 v2</h1>
-        <div class="logo-sub">台灣散步日記 · 台北 · 台南 · 高雄</div>
+        <h1>대만 산책 일기 · 7도시 완전판</h1>
+        <div class="logo-sub">台灣散步日記 · 台北 · 台南 · 高雄 · 淡水 · 宜蘭 · 九份 · 台東</div>
       </div>
     </div>
 
@@ -225,47 +236,103 @@
       <div class="total-score-box">
         <span id="title-total-score">🏆 누적: 0점</span>
         <button class="ai-set-btn" id="title-ai-btn" onclick="openAiSettings()">🤖 AI 자유채팅 설정</button>
-        <button class="summary-open-btn" onclick="openSummary()">📊 리포트 & 복습</button>
+        <button class="summary-open-btn" onclick="openSummary()">📊 7도시 리포트 & 복습</button>
       </div>
     </div>
 
-    <div class="stage-list">
+    <div class="chapter-label"><span>📍 PART 1 · 클래식 대만 3도시 (미션 4개 · 단어 6개)</span></div>
+    <div class="stage-grid">
       <div class="stage-banner b-taipei" onclick="enterCity('taipei')">
         <div class="stage-left"><div class="cursor-arrow">▶</div><div class="stage-info">
-          <div class="st-num">STAGE 01 · 노을빛 초저녁 · 미션 4개 + 길고양이 3마리</div>
+          <div class="st-num">STAGE 01 · 노을빛 초저녁</div>
           <div class="st-title">타이베이 <span class="st-zh">台北</span></div>
-          <div class="st-desc">307번 시내버스 · 버블티·지파이 퀴즈 · 무지개 다리 · 자유광장</div>
-          <div class="stage-meta" id="meta-taipei">⭐ 점수 0점 · 단어 0/6</div>
+          <div class="st-desc">307번 버스 · 버블티·지파이 · 무지개 다리 · 자유광장</div>
+          <div class="stage-meta" id="meta-taipei">⭐ 0점 · 미션 0/4 · 단어 0/6</div>
         </div></div>
         <div class="stage-right">
-          <svg class="stage-art" viewBox="0 0 120 90" fill="none"><circle cx="88" cy="24" r="16" fill="#e08e45" opacity="0.35"/><rect x="86" y="6" width="4" height="12" fill="#e6c78c"/><rect x="78" y="18" width="20" height="12" fill="#52796f"/><rect x="76" y="32" width="24" height="14" fill="#3d6159"/><rect x="74" y="48" width="28" height="16" fill="#2f4d47"/><rect x="72" y="66" width="32" height="20" fill="#243835"/><rect x="19" y="18" width="18" height="22" rx="6" fill="#c93b2b"/><rect x="10" y="60" width="52" height="22" fill="#ebe0c7"/><rect x="10" y="72" width="52" height="6" fill="#3a7d5c"/><circle cx="22" cy="83" r="4" fill="#1a1212" stroke="#bfa58a" stroke-width="1.5"/><circle cx="50" cy="83" r="4" fill="#1a1212" stroke="#bfa58a" stroke-width="1.5"/></svg>
-          <div class="stage-go" id="badge-taipei">출발하기 ▶</div>
+          <svg class="stage-art" viewBox="0 0 120 90" fill="none"><rect x="82" y="12" width="22" height="70" fill="#3d6159"/><rect x="18" y="18" width="18" height="22" rx="6" fill="#c93b2b"/><rect x="10" y="58" width="52" height="22" fill="#ebe0c7"/><rect x="10" y="70" width="52" height="6" fill="#3a7d5c"/></svg>
+          <div class="stage-go" id="badge-taipei">출발 ▶</div>
         </div>
       </div>
 
       <div class="stage-banner b-tainan" onclick="enterCity('tainan')">
         <div class="stage-left"><div class="cursor-arrow">▶</div><div class="stage-info">
-          <div class="st-num">STAGE 02 · 따스한 오후 햇살 · 미션 4개 + 고도 스탬프 3곳</div>
+          <div class="st-num">STAGE 02 · 따스한 오후 햇살</div>
           <div class="st-title">타이난 <span class="st-zh">台南</span></div>
-          <div class="st-desc">타이난 기차역 발권 퀴즈 · 온체 우육탕 · 사진 속 禮門 · 공자묘 소원나무</div>
-          <div class="stage-meta" id="meta-tainan">⭐ 점수 0점 · 단어 0/6</div>
+          <div class="st-desc">타이난 기차역 · 온체 우육탕 · 붉은 대문 禮門 · 공자묘</div>
+          <div class="stage-meta" id="meta-tainan">⭐ 0점 · 미션 0/4 · 단어 0/6</div>
         </div></div>
         <div class="stage-right">
-          <svg class="stage-art" viewBox="0 0 120 90" fill="none"><circle cx="24" cy="20" r="13" fill="#f7c873" opacity="0.45"/><path d="M20 28 Q60 40 100 28 L93 41 L27 41 Z" fill="#82221a"/><rect x="31" y="41" width="58" height="44" fill="#a83226"/><rect x="49" y="57" width="22" height="28" fill="#243823"/><rect x="44" y="45" width="32" height="9" fill="#2b1714"/><text x="51" y="52" fill="#f0c97d" font-size="7" font-family="Noto Serif TC">禮 門</text></svg>
-          <div class="stage-go" id="badge-tainan">출발하기 ▶</div>
+          <svg class="stage-art" viewBox="0 0 120 90" fill="none"><path d="M18 26 Q60 38 102 26 L94 39 L26 39 Z" fill="#82221a"/><rect x="30" y="39" width="60" height="45" fill="#a83226"/><rect x="49" y="56" width="22" height="28" fill="#243823"/><text x="50" y="51" fill="#f0c97d" font-size="8" font-family="Noto Serif TC">禮 門</text></svg>
+          <div class="stage-go" id="badge-tainan">출발 ▶</div>
         </div>
       </div>
 
       <div class="stage-banner b-kaohsiung" onclick="enterCity('kaohsiung')">
         <div class="stage-left"><div class="cursor-arrow">▶</div><div class="stage-info">
-          <div class="st-num">STAGE 03 · 청량한 바닷바람 · 미션 4개 + 치진 포토 3곳</div>
+          <div class="st-num">STAGE 03 · 청량한 항구 바람</div>
           <div class="st-title">가오슝 <span class="st-zh">高雄</span></div>
-          <div class="st-desc">보얼특구 트램 · 페리 타고 치진섬 항해 · 오징어구이 · 자전거·무지개교회·등대</div>
-          <div class="stage-meta" id="meta-kaohsiung">⭐ 점수 0점 · 단어 0/6</div>
+          <div class="st-desc">보얼특구 트램 · 페리 타고 치진섬 · 무지개교회 · 등대</div>
+          <div class="stage-meta" id="meta-kaohsiung">⭐ 0점 · 미션 0/4 · 단어 0/6</div>
         </div></div>
         <div class="stage-right">
-          <svg class="stage-art" viewBox="0 0 120 90" fill="none"><rect x="86" y="34" width="14" height="36" fill="#f5f1e6"/><polygon points="84,34 102,34 93,24" fill="#2b303a"/><rect x="20" y="50" width="44" height="16" rx="4" fill="#f8fafc"/><rect x="24" y="42" width="26" height="10" fill="#2c7da0"/><rect x="20" y="61" width="44" height="5" fill="#d9483b"/><path d="M8 73 Q30 65 52 73 T112 73" stroke="#56cfe1" stroke-width="4" stroke-linecap="round"/></svg>
-          <div class="stage-go" id="badge-kaohsiung">출발하기 ▶</div>
+          <svg class="stage-art" viewBox="0 0 120 90" fill="none"><rect x="86" y="28" width="14" height="42" fill="#f5f1e6"/><rect x="18" y="48" width="46" height="17" rx="4" fill="#f8fafc"/><rect x="18" y="60" width="46" height="5" fill="#d9483b"/><path d="M8 74 Q32 66 56 74 T112 74" stroke="#56cfe1" stroke-width="4" stroke-linecap="round"/></svg>
+          <div class="stage-go" id="badge-kaohsiung">출발 ▶</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chapter-label"><span class="new-pill">NEW! 1.5배 심화</span><span>✨ PART 2 · 대만 숨은 명소 4도시 (미션 6개 · 단어 8개 · 심화 회화!)</span></div>
+    <div class="stage-grid">
+      <div class="stage-banner b-tamsui" onclick="enterCity('tamsui')">
+        <div class="stage-left"><div class="cursor-arrow">▶</div><div class="stage-info">
+          <div class="st-num">STAGE 04 · 황금 노을 & 영화 촬영지</div>
+          <div class="st-title">단수이 <span class="st-zh">淡水</span></div>
+          <div class="st-desc">말할 수 없는 비밀 담강중 피아노 · 홍마오청 · 연인의 다리</div>
+          <div class="stage-meta" id="meta-tamsui">⭐ 0점 · 미션 0/6 · 단어 0/8</div>
+        </div></div>
+        <div class="stage-right">
+          <svg class="stage-art" viewBox="0 0 120 90" fill="none"><circle cx="88" cy="34" r="18" fill="#f4a261" opacity="0.65"/><path d="M12 66 Q60 32 108 66" stroke="#f8fafc" stroke-width="4" fill="none"/><rect x="18" y="42" width="28" height="24" fill="#9e3223"/><path d="M8 72 Q60 66 112 72" stroke="#e76f51" stroke-width="4"/></svg>
+          <div class="stage-go" id="badge-tamsui">출발 ▶</div>
+        </div>
+      </div>
+
+      <div class="stage-banner b-yilan" onclick="enterCity('yilan')">
+        <div class="stage-left"><div class="cursor-arrow">▶</div><div class="stage-info">
+          <div class="st-num">STAGE 05 · 태평양 서핑 & 온천</div>
+          <div class="st-title">이란 <span class="st-zh">宜蘭</span></div>
+          <div class="st-desc">와이아오 서핑 · 거북이섬 · 자오시 온천 · 지미 동화 공원</div>
+          <div class="stage-meta" id="meta-yilan">⭐ 0점 · 미션 0/6 · 단어 0/8</div>
+        </div></div>
+        <div class="stage-right">
+          <svg class="stage-art" viewBox="0 0 120 90" fill="none"><ellipse cx="78" cy="54" rx="26" ry="11" fill="#3a7d5c"/><circle cx="102" cy="54" r="6" fill="#3a7d5c"/><ellipse cx="26" cy="52" rx="7" ry="20" fill="#ff6b6b" transform="rotate(-14 26 52)"/><path d="M8 68 Q34 58 60 68 T112 68" stroke="#48bfe3" stroke-width="4" stroke-linecap="round"/></svg>
+          <div class="stage-go" id="badge-yilan">출발 ▶</div>
+        </div>
+      </div>
+
+      <div class="stage-banner b-jiufen" onclick="enterCity('jiufen')">
+        <div class="stage-left"><div class="cursor-arrow">▶</div><div class="stage-info">
+          <div class="st-num">STAGE 06 · 수백 개 붉은 홍등 야경</div>
+          <div class="st-title">지우펀 <span class="st-zh">九份</span></div>
+          <div class="st-desc">아메이 찻집 · 붉은 홍등 계단길 · 위위안 · 不要香菜 회화</div>
+          <div class="stage-meta" id="meta-jiufen">⭐ 0점 · 미션 0/6 · 단어 0/8</div>
+        </div></div>
+        <div class="stage-right">
+          <svg class="stage-art" viewBox="0 0 120 90" fill="none"><rect x="44" y="24" width="52" height="54" fill="#5c2820"/><polygon points="36,26 104,26 94,14 46,14" fill="#3b1d17"/><rect x="54" y="34" width="32" height="12" fill="#ffd166" opacity="0.8"/><ellipse cx="24" cy="30" rx="10" ry="13" fill="#ef4444"/><ellipse cx="24" cy="58" rx="9" ry="11" fill="#f97316"/></svg>
+          <div class="stage-go" id="badge-jiufen">출발 ▶</div>
+        </div>
+      </div>
+
+      <div class="stage-banner b-taitung" onclick="enterCity('taitung')">
+        <div class="stage-left"><div class="cursor-arrow">▶</div><div class="stage-info">
+          <div class="st-num">STAGE 07 · 캐릭터 열기구 비행 축제!</div>
+          <div class="st-title">타이동 <span class="st-zh">台東</span></div>
+          <div class="st-desc">루예 고원 열기구 탑승 비행 · 츠상 도시락 · 별빛 철화촌</div>
+          <div class="stage-meta" id="meta-taitung">⭐ 0점 · 미션 0/6 · 단어 0/8</div>
+        </div></div>
+        <div class="stage-right">
+          <svg class="stage-art" viewBox="0 0 120 90" fill="none"><circle cx="42" cy="34" r="19" fill="#e76f51"/><circle cx="30" cy="20" r="6" fill="#e76f51"/><circle cx="54" cy="20" r="6" fill="#e76f51"/><rect x="37" y="56" width="10" height="8" fill="#8c5a3c"/><circle cx="88" cy="26" r="14" fill="#4cc9f0"/><path d="M6 80 Q60 58 114 80 Z" fill="#4f8a48"/></svg>
+          <div class="stage-go" id="badge-taitung">출발 ▶</div>
         </div>
       </div>
     </div>
@@ -333,9 +400,7 @@
   <div id="chat-log"></div>
   <div id="chat-choices"></div>
   <div id="ai-chat-bar">
-    <div class="choice-cap" style="color:#d8b4fe;">
-      <span>🤖 AI 자유대화 ON · 한국어/중국어 아무 말이나 쳐보세요!</span>
-    </div>
+    <div class="choice-cap" style="color:#d8b4fe;"><span>🤖 AI 자유대화 ON · 눈/비/불꽃놀이 요청도 가능!</span></div>
     <div id="ai-suggest-wrap"></div>
     <div class="ai-row">
       <input id="ai-input" type="text" placeholder="예: 여기 근처 맛집 추천해 주세요!" onkeydown="if(event.key==='Enter') sendAiMessage()" />
@@ -349,7 +414,7 @@
     <div class="vm-head"><h2 id="journal-modal-title">📖 여행 수첩</h2><button class="chat-close-btn" onclick="closeJournal()">✕ 닫기</button></div>
     <div class="sec-label">🏮 배운 대만 번체자 (누르면 대만어 원어민 발음이 나와요!)</div>
     <div class="word-grid" id="journal-words"></div>
-    <div class="sec-label">✨ 이 도시의 미션 4개 & 탐험 3곳</div>
+    <div class="sec-label">✨ 이 도시의 미션 & 탐험 체크리스트</div>
     <div class="checklist" id="journal-checklist"></div>
   </div>
 </div>
@@ -360,10 +425,10 @@
     <h2 id="end-title">🏮 여행 완료 엽서 🏮</h2>
     <div class="pc-sub" id="end-sub">給親愛的旅人</div>
     <div class="pc-msg" id="end-msg"></div>
-    <div class="sec-label" style="text-align:left;">📖 이 도시에서 배운 대만어 6선</div>
+    <div class="sec-label" style="text-align:left;">📖 이 도시에서 배운 대만어</div>
     <div class="word-grid" id="ending-words"></div>
     <div class="pc-actions">
-      <button class="pc-btn green" onclick="closeEnding(); openSummary()">📊 총점 & 카톡 성적표</button>
+      <button class="pc-btn green" onclick="closeEnding(); openSummary()">📊 7도시 총점 & 카톡 성적표</button>
       <button class="pc-btn" onclick="closeEnding()">🚶 계속 산책하기</button>
       <button class="pc-btn alt" onclick="closeEnding(); returnToTitle()">🗺️ 다른 도시로</button>
     </div>
@@ -372,15 +437,11 @@
 
 <div class="modal-backdrop" id="summary-modal" onclick="if(event.target===this) closeSummary()">
   <div class="vintage-modal">
-    <div class="vm-head"><h2>🏆 대만 3도시 종합 리포트 & 복습</h2><button class="chat-close-btn" onclick="closeSummary()">✕ 닫기</button></div>
+    <div class="vm-head"><h2>🏆 대만 7도시 완전 일주 리포트 & 복습</h2><button class="chat-close-btn" onclick="closeSummary()">✕ 닫기</button></div>
     <div class="rank-banner">
       <div class="rank-grade" id="sum-grade">C등급</div>
       <div class="rank-score" id="sum-total">총점 0점</div>
-      <div class="city-score-grid">
-        <div class="cs-box">🏮 타이베이<div class="cs-val" id="sum-tp">0점</div></div>
-        <div class="cs-box">⛩️ 타이난<div class="cs-val" id="sum-tn">0점</div></div>
-        <div class="cs-box">⛴️ 가오슝<div class="cs-val" id="sum-kh">0점</div></div>
-      </div>
+      <div class="city-score-grid" id="sum-city-grid"></div>
       <div class="pc-actions" style="margin-top:12px;">
         <button class="pc-btn green" onclick="copyScorecard()">📋 카톡 공유용 성적표 복사</button>
         <button class="pc-btn" onclick="startReviewQuiz()">🎧 대만어 듣기 복습 퀴즈 (+50점!)</button>
@@ -392,7 +453,7 @@
       <div class="review-opts" id="rev-opts"></div>
       <div id="rev-feedback" style="margin-top:10px;font-size:12px;min-height:18px;"></div>
     </div>
-    <div class="sec-label">📖 지금까지 모은 전체 대만어 단어장</div>
+    <div class="sec-label">📖 지금까지 모은 전체 대만어 단어장 (최대 50단어!)</div>
     <div class="word-grid" id="summary-all-words"></div>
   </div>
 </div>
@@ -401,10 +462,9 @@
   <div class="vintage-modal">
     <div class="vm-head"><h2>🤖 무료 Gemini AI 자유 채팅 설정</h2><button class="chat-close-btn" onclick="closeAiSettings()">✕ 닫기</button></div>
     <div class="ai-guide-box">
-      <b>✨ 내 브라우저에만 안전하게 저장됩니다!</b> (깃허브 코드에 절대 올라가지 않아요)<br>
-      1. <a href="https://aistudio.google.com/apikey" target="_blank" style="color:#fde047;">Google AI Studio (aistudio.google.com/apikey)</a> 접속<br>
-      2. <b>[Create API key]</b> 눌러 무료 키 발급 후 복사<br>
-      3. 아래 칸에 붙여넣고 저장하면, 모든 대만 현지인 NPC와 <b>실시간 대만어 자유 대화</b>가 열려요!
+      <b>✨ 내 브라우저에만 안전하게 저장됩니다!</b><br>
+      1. <a href="https://aistudio.google.com/apikey" target="_blank" style="color:#fde047;">Google AI Studio (aistudio.google.com/apikey)</a> 접속 → 무료 키 발급<br>
+      2. 아래에 저장하면 7개 도시 모든 NPC와 <b>실시간 대만어 대화 + 눈·비·불꽃놀이 마법</b>이 열려요!
     </div>
     <div style="font-size:11.5px;color:#d8b4fe;margin-bottom:6px;" id="ai-key-status">현재 상태: 미설정</div>
     <input id="ai-key-input" class="ai-key-input" type="password" placeholder="AIzaSy... (무료 Gemini API 키 붙여넣기)" />
@@ -418,6 +478,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="audio_ui.js"></script>
 <script src="story.js"></script>
+<script src="story2.js"></script>
 <script src="world.js"></script>
+<script src="world2.js"></script>
 </body>
 </html>
