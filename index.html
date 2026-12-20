@@ -1,0 +1,2005 @@
+**타이베이 · 타이난 · 가오슝 3개 도시 전체 완성판(`index.html`)**을 만들었습니다! 🇹🇼✨
+
+* **STAGE 01 · 타이베이 (노을빛 초저녁):** 307번 버스 · 버블티 주문 · 무지개 다리 · 자유광장 부적 · 길고양이 3마리
+* **STAGE 02 · 타이난 (화창한 오후):** 타이난 기차역 & 지나가는 대만 철도 기차 · 온체 우육탕 주문 · **사진 속 붉은 대문 `禮門(예문)`** & 공자묘 소원나무에 소원 패 걸기 · 고도 스탬프 3곳
+* **STAGE 03 · 가오슝 (청량한 바다):** 보얼예술특구 & 가오슝 경전철 트램 · **구산 선착장에서 페리 표 사서 스쿠터들과 함께 배 타고 치진섬 건너기!** · 치진 오징어구이 주문 · 무지개 교회 / 야자수 해변 / 치진 등대 포토스팟 3곳
+* **대만어 음성:** 할머니·할아버지·아저씨·아주머니·청년·나 등 **인물별 목소리 구분 + 문장 끝까지 끊김 없이 재생 + 번체자/발음/뜻 3단 색상 구분** 전부 적용했습니다!
+
+아래 코드를 복사해서 **`index.html`** 로 저장해 바로 3개 도시 모두 여행해 보세요!
+
+```html
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>대만 산책 일기 · 台灣散步日記 (타이베이·타이난·가오슝)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css" />
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    font-family: 'Galmuri11', 'Galmuri9', monospace;
+    background: #140f12; color: #f5ebd6; overflow: hidden; height: 100%; width: 100%;
+    user-select: none; touch-action: none;
+  }
+  .soft-vignette { position: fixed; inset: 0; pointer-events: none; z-index: 30; background: radial-gradient(circle at center, transparent 68%, rgba(16,9,7,0.28) 100%); }
+
+  #title-screen {
+    position: fixed; inset: 0; z-index: 100;
+    background: radial-gradient(circle at 50% 15%, rgba(214,102,54,0.22), transparent 52%), linear-gradient(180deg, #120d11 0%, #1e1418 55%, #110d11 100%);
+    overflow-y: auto; padding: 34px 18px 44px; touch-action: pan-y;
+  }
+  #title-screen.hidden { display: none; }
+  .stars {
+    position: fixed; inset: 0; pointer-events: none; opacity: 0.65;
+    background-image: radial-gradient(2px 2px at 14% 18%, #f8e3b4, transparent), radial-gradient(2px 2px at 28% 9%, #e8a87c, transparent), radial-gradient(2px 2px at 72% 14%, #f8e3b4, transparent), radial-gradient(2px 2px at 86% 24%, #f4c27a, transparent);
+  }
+  .title-frame { position: relative; max-width: 820px; margin: 0 auto; }
+  .logo-area { text-align: center; margin-bottom: 26px; }
+  .logo-lanterns { font-size: 20px; letter-spacing: 16px; margin-bottom: 8px; }
+  .logo-main { display: inline-block; padding: 12px 28px; border: 3px solid #d49a56; outline: 2px solid #593927; outline-offset: 4px; background: rgba(34,19,18,0.92); box-shadow: 0 8px 0 #090607; }
+  .logo-main h1 { font-size: clamp(24px, 5vw, 38px); color: #ffe8b3; text-shadow: 3px 3px 0 #7a261a; letter-spacing: 4px; }
+  .logo-sub { margin-top: 8px; font-size: 13px; color: #d6a46c; letter-spacing: 3px; font-family: 'Noto Serif TC', serif; }
+  .select-prompt { margin-top: 16px; font-size: 13px; color: #e6c69c; animation: blink 1.4s infinite; }
+  @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.35; } }
+
+  .stage-list { display: flex; flex-direction: column; gap: 15px; }
+  .stage-banner {
+    position: relative; min-height: 118px; display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 20px; border: 3px solid #d49a56; box-shadow: 0 5px 0 #090607; cursor: pointer; transition: transform 0.14s, border-color 0.15s;
+  }
+  .stage-banner:hover { transform: translateX(6px); border-color: #ffe299; box-shadow: 0 5px 0 #090607, 0 0 22px rgba(235,145,65,0.34); }
+  .b-taipei { background: linear-gradient(90deg, #2b1817 0%, #3a201b 55%, #231921 100%); }
+  .b-tainan { background: linear-gradient(90deg, #2e1915 0%, #44231b 55%, #262119 100%); }
+  .b-kaohsiung { background: linear-gradient(90deg, #13222e 0%, #1c3445 55%, #162630 100%); }
+  .cursor-arrow { font-size: 18px; color: #ffd166; margin-right: 12px; animation: nudge 0.9s infinite; }
+  @keyframes nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(5px); } }
+  .stage-left { display: flex; align-items: center; }
+  .stage-info .st-num { font-size: 11px; color: #e5a358; letter-spacing: 2px; margin-bottom: 4px; }
+  .stage-info .st-title { font-size: 24px; color: #fff2d6; text-shadow: 2px 2px 0 #1a0d0b; display: flex; align-items: baseline; gap: 10px; }
+  .stage-info .st-zh { font-family: 'Noto Serif TC', serif; font-size: 16px; color: #f0b86e; }
+  .stage-info .st-desc { font-size: 12px; color: #d9c2a9; margin-top: 5px; line-height: 1.45; }
+  .stage-right { display: flex; align-items: center; gap: 14px; }
+  .stage-art { width: 114px; height: 88px; flex-shrink: 0; }
+  .stage-go { font-size: 13px; padding: 8px 14px; border: 2px solid #ffd166; background: #b53d28; color: #fff8e7; box-shadow: 0 3px 0 #4d150c; white-space: nowrap; }
+  .stage-go.cleared { background: #2c7a4b; border-color: #a7f3d0; box-shadow: 0 3px 0 #133b23; }
+  @media (max-width: 640px) { .stage-art { display: none; } .stage-banner { padding: 14px; } .stage-info .st-title { font-size: 20px; } }
+
+  #game-stage { position: fixed; inset: 0; z-index: 1; }
+  #hud { position: fixed; inset: 0; z-index: 40; pointer-events: none; display: none; }
+  #hud.active { display: block; }
+  .hud-top { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .retro-panel { background: rgba(24,16,14,0.82); backdrop-filter: blur(5px); border: 2px solid #d49a56; box-shadow: 0 4px 14px rgba(10,6,5,0.55); padding: 9px 12px; pointer-events: auto; }
+  .journal-mini { font-size: 12px; line-height: 1.75; cursor: pointer; min-width: 178px; }
+  .journal-mini:hover { border-color: #ffe399; }
+  .jm-head { display: flex; justify-content: space-between; color: #ffd166; border-bottom: 1px dashed #7a593c; padding-bottom: 4px; margin-bottom: 4px; }
+  .jm-row { display: flex; justify-content: space-between; gap: 12px; color: #f3e4cb; }
+  .jm-val { color: #f4a261; } .jm-val.done { color: #86efac; }
+
+  .hud-right-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; }
+  .loc-box { text-align: right; }
+  .loc-zh { font-family: 'Noto Serif TC', serif; font-size: 16px; color: #ffe3a3; }
+  .loc-ko { font-size: 11px; color: #d4b89c; margin-top: 2px; }
+  .top-btns { display: flex; gap: 6px; pointer-events: auto; }
+  .mini-btn { font-family: 'Galmuri11', monospace; font-size: 11px; padding: 6px 9px; background: rgba(34,22,19,0.86); border: 1.5px solid #c99254; color: #fae6c3; cursor: pointer; }
+  .mini-btn:hover { background: #6b3826; border-color: #ffe399; }
+
+  .goal-toast {
+    position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+    background: rgba(24,15,13,0.84); border: 1.5px solid #c98f4d; padding: 7px 14px;
+    font-size: 12px; color: #fde3a7; max-width: min(400px, calc(100% - 24px)); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  @media (max-width: 780px) { .goal-toast { top: auto; bottom: 16px; font-size: 11px; max-width: 245px; } }
+
+  .pop-toast {
+    position: fixed; top: 66px; left: 50%; transform: translateX(-50%) translateY(-10px); z-index: 90;
+    background: rgba(168,56,36,0.95); border: 2px solid #ffe299; color: #fff8e6; padding: 9px 18px; font-size: 13px;
+    opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s; text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+  }
+  .pop-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #flash-fx { position: fixed; inset: 0; background: #fff8e7; z-index: 95; opacity: 0; pointer-events: none; transition: opacity 0.35s ease; }
+
+  #joy-zone {
+    position: absolute; left: 20px; bottom: 26px; width: 118px; height: 118px; border-radius: 50%;
+    background: rgba(28,19,17,0.42); border: 2px solid rgba(224,164,88,0.65); pointer-events: auto;
+    display: flex; align-items: center; justify-content: center; touch-action: none;
+  }
+  #joy-knob { width: 48px; height: 48px; border-radius: 50%; background: rgba(246,211,146,0.85); border: 2px solid #7d4727; box-shadow: 0 3px 10px rgba(0,0,0,0.45); pointer-events: none; }
+  .pc-hint { position: absolute; left: 150px; bottom: 34px; font-size: 11px; color: rgba(245,228,200,0.82); background: rgba(22,14,12,0.68); border: 1px solid rgba(201,146,84,0.4); padding: 7px 10px; line-height: 1.55; }
+  @media (max-width: 780px) { .pc-hint { display: none; } }
+
+  #action-btn {
+    position: absolute; right: 22px; bottom: 36px; pointer-events: auto; font-family: 'Galmuri11', monospace; font-size: 14px;
+    padding: 13px 18px; background: rgba(186,62,40,0.95); border: 2px solid #ffe299; color: #fff8e7;
+    box-shadow: 0 5px 0 #47140b, 0 8px 20px rgba(0,0,0,0.45); cursor: pointer; display: none; animation: bobBtn 1.4s ease-in-out infinite;
+  }
+  #action-btn.visible { display: block; }
+  @keyframes bobBtn { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+  #chat-window {
+    position: fixed; top: 44px; right: 20px; width: min(430px, calc(100% - 24px)); max-height: calc(100vh - 80px);
+    z-index: 65; background: rgba(22,14,13,0.8); backdrop-filter: blur(7px); border: 2px solid #e0a458;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.6); display: none; flex-direction: column; pointer-events: auto; touch-action: pan-y;
+  }
+  #chat-window.open { display: flex; }
+  .chat-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-bottom: 1px dashed rgba(224,164,88,0.45); background: rgba(38,22,18,0.82); gap: 8px; }
+  .chat-npc-title { font-size: 13px; color: #ffd166; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chat-head-btns { display: flex; gap: 6px; flex-shrink: 0; }
+  .chat-small-btn { font-family: 'Galmuri11', monospace; font-size: 11px; padding: 4px 8px; background: rgba(48,32,26,0.9); border: 1px solid #c99254; color: #fae6c3; cursor: pointer; }
+  .chat-close-btn { font-family: 'Galmuri11', monospace; font-size: 11px; padding: 4px 9px; background: rgba(168,46,34,0.92); border: 1px solid #f7c58d; color: #fff6e0; cursor: pointer; }
+  .chat-close-btn:hover { background: #cc3a2b; }
+
+  #chat-log { padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 11px; max-height: 46vh; touch-action: pan-y; }
+  .bubble-wrap { display: flex; flex-direction: column; max-width: 90%; animation: popIn 0.22s ease; }
+  @keyframes popIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .bubble-wrap.npc { align-self: flex-start; } .bubble-wrap.me { align-self: flex-end; }
+  .bubble-sender { font-size: 10px; color: #d6b289; margin-bottom: 3px; padding: 0 4px; }
+  .bubble-wrap.me .bubble-sender { text-align: right; color: #f6c484; }
+
+  .bubble { padding: 10px 12px; border-radius: 12px; border: 1.5px solid #a87948; }
+  .bubble-wrap.npc .bubble { background: rgba(42,27,22,0.93); border-top-left-radius: 2px; }
+  .bubble-wrap.me .bubble { background: rgba(138,48,32,0.93); border-color: #f0b86e; border-top-right-radius: 2px; }
+
+  .b-zh-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .b-zh { font-family: 'Noto Serif TC', serif; font-size: 18px; font-weight: 900; color: #ffffff; line-height: 1.38; letter-spacing: 0.4px; }
+  .b-play { background: rgba(255,224,153,0.16); border: 1px solid rgba(255,224,153,0.48); color: #ffe399; font-size: 11px; padding: 2px 6px; border-radius: 6px; cursor: pointer; flex-shrink: 0; margin-top: 2px; }
+  .b-sub { margin-top: 7px; padding-top: 6px; border-top: 1px dashed rgba(255,232,180,0.24); display: flex; flex-direction: column; gap: 5px; }
+  .b-read { font-size: 11px; font-weight: 400; color: #ffd166; line-height: 1.45; }
+  .b-ko { font-size: 12.5px; font-weight: 700; color: #bfe8f7; line-height: 1.48; }
+  .lbl-tag { display: inline-block; font-size: 9px; padding: 1px 4px; border-radius: 3px; margin-right: 5px; vertical-align: middle; font-weight: 700; }
+  .lbl-read { background: rgba(255,209,102,0.18); border: 1px solid rgba(255,209,102,0.45); color: #ffd166; }
+  .lbl-ko { background: rgba(191,232,247,0.16); border: 1px solid rgba(191,232,247,0.42); color: #bfe8f7; }
+  .hide-ko .b-sub { display: none; }
+
+  #chat-choices { padding: 10px 12px 12px; border-top: 1px dashed rgba(224,164,88,0.4); background: rgba(18,11,10,0.65); display: flex; flex-direction: column; gap: 7px; }
+  .choice-cap { font-size: 11px; color: #e0a458; }
+  .reply-btn { text-align: left; font-family: 'Galmuri11', monospace; padding: 9px 11px; background: rgba(45,29,24,0.92); border: 1.5px solid #9e7147; color: #fff; cursor: pointer; transition: all 0.15s; }
+  .reply-btn:hover { background: rgba(160,56,36,0.82); border-color: #ffe299; padding-left: 15px; }
+  .reply-zh { font-family: 'Noto Serif TC', serif; font-size: 15.5px; font-weight: 900; color: #ffffff; display: block; }
+  .reply-read { font-size: 10.5px; font-weight: 400; color: #ffd166; display: block; margin-top: 4px; }
+  .reply-ko { font-size: 11.5px; font-weight: 700; color: #bfe8f7; display: block; margin-top: 2px; }
+  .hide-ko .reply-read, .hide-ko .reply-ko { display: none; }
+
+  .modal-backdrop { position: fixed; inset: 0; z-index: 120; background: rgba(12,8,8,0.78); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 18px; touch-action: pan-y; }
+  .modal-backdrop.open { display: flex; }
+  .vintage-modal { width: min(560px, 100%); max-height: 88vh; overflow-y: auto; background: #211614; border: 3px solid #e0a458; outline: 2px solid #593927; outline-offset: 4px; box-shadow: 0 18px 50px rgba(0,0,0,0.75); padding: 20px; }
+  .vm-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px dashed #7a563b; padding-bottom: 10px; margin-bottom: 14px; }
+  .vm-head h2 { font-size: 19px; color: #ffe399; }
+  .sec-label { font-size: 12px; color: #e09f4f; margin: 14px 0 8px; }
+  .word-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .word-card { background: rgba(45,29,24,0.9); border: 1.5px solid #8a6240; padding: 9px 10px; cursor: pointer; }
+  .word-card.locked { opacity: 0.42; cursor: default; }
+  .word-card:not(.locked):hover { border-color: #ffe299; background: #472920; }
+  .wc-zh { font-family: 'Noto Serif TC', serif; font-size: 18px; color: #ffffff; font-weight: 900; }
+  .wc-read { font-size: 10.5px; color: #ffd166; margin-top: 3px; }
+  .wc-ko { font-size: 11.5px; font-weight: 700; color: #bfe8f7; margin-top: 2px; }
+  .checklist { display: flex; flex-direction: column; gap: 7px; font-size: 12px; }
+  .chk-item { display: flex; justify-content: space-between; padding: 8px 10px; background: rgba(36,24,20,0.85); border: 1px solid #6b4c35; gap: 8px; }
+  .chk-item.done { border-color: #6bbf7b; color: #bbf7d0; }
+
+  .postcard { background: linear-gradient(135deg, #2d1c19 0%, #3d231d 60%, #241d24 100%); border: 3px solid #f0b86e; text-align: center; }
+  .stamp-badge { display: inline-block; border: 2px solid #f27457; color: #ff9c82; padding: 4px 12px; font-size: 11px; letter-spacing: 2px; transform: rotate(-3deg); margin-bottom: 10px; }
+  .postcard h2 { font-size: 23px; color: #ffe8a3; text-shadow: 2px 2px 0 #7a261a; margin-bottom: 6px; }
+  .postcard .pc-sub { font-family: 'Noto Serif TC', serif; font-size: 14px; color: #e6b87d; margin-bottom: 14px; }
+  .pc-msg { font-size: 13px; line-height: 1.75; color: #f7ead1; background: rgba(18,11,10,0.45); border: 1px dashed #9e7147; padding: 12px; margin-bottom: 14px; }
+  .pc-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+  .pc-btn { font-family: 'Galmuri11', monospace; font-size: 13px; padding: 10px 16px; border: 2px solid #ffe099; background: #b53d28; color: #fff8e7; cursor: pointer; box-shadow: 0 4px 0 #4d150c; }
+  .pc-btn.alt { background: #382520; border-color: #c99254; box-shadow: 0 4px 0 #170e0c; }
+</style>
+</head>
+<body>
+
+<div class="soft-vignette"></div>
+<div id="flash-fx"></div>
+<div class="pop-toast" id="pop-toast"></div>
+
+<!-- ==========================================
+     1. 타이틀 화면: 타이베이 / 타이난 / 가오슝 3도시
+     ========================================== -->
+<section id="title-screen">
+  <div class="stars"></div>
+  <div class="title-frame">
+    <div class="logo-area">
+      <div class="logo-lanterns">🏮 ⛩️ ⛴️</div>
+      <div class="logo-main">
+        <h1>대만 산책 일기</h1>
+        <div class="logo-sub">台灣散步日記 · 台北 · 台南 · 高雄</div>
+      </div>
+      <div class="select-prompt">▼ 여행할 대만의 도시를 선택하세요 ▼</div>
+    </div>
+
+    <div class="stage-list">
+      <!-- STAGE 01: 타이베이 -->
+      <div class="stage-banner b-taipei" onclick="enterCity('taipei')">
+        <div class="stage-left">
+          <div class="cursor-arrow">▶</div>
+          <div class="stage-info">
+            <div class="st-num">STAGE 01 · 노을빛 초저녁</div>
+            <div class="st-title">타이베이 <span class="st-zh">台北</span></div>
+            <div class="st-desc">307번 시내버스 · 야시장 珍珠奶茶 · 무지개 다리 · 자유광장 · 길고양이</div>
+          </div>
+        </div>
+        <div class="stage-right">
+          <svg class="stage-art" viewBox="0 0 120 90" fill="none">
+            <circle cx="88" cy="24" r="16" fill="#e08e45" opacity="0.35"/>
+            <rect x="86" y="6" width="4" height="12" fill="#e6c78c"/><rect x="78" y="18" width="20" height="12" fill="#52796f"/><rect x="76" y="32" width="24" height="14" fill="#3d6159"/><rect x="74" y="48" width="28" height="16" fill="#2f4d47"/><rect x="72" y="66" width="32" height="20" fill="#243835"/>
+            <rect x="82" y="23" width="12" height="2" fill="#ffd166"/><rect x="80" y="38" width="16" height="2" fill="#ffd166"/><rect x="78" y="54" width="20" height="2" fill="#ffd166"/>
+            <line x1="28" y1="0" x2="28" y2="18" stroke="#d49a56" stroke-width="2"/><rect x="19" y="18" width="18" height="22" rx="6" fill="#c93b2b"/><rect x="23" y="16" width="10" height="3" fill="#ffd166"/><rect x="23" y="39" width="10" height="3" fill="#ffd166"/>
+            <rect x="10" y="60" width="52" height="22" fill="#ebe0c7"/><rect x="10" y="72" width="52" height="6" fill="#3a7d5c"/>
+            <rect x="14" y="64" width="12" height="6" fill="#2b211f"/><rect x="29" y="64" width="12" height="6" fill="#2b211f"/><rect x="44" y="64" width="14" height="6" fill="#2b211f"/>
+            <circle cx="22" cy="83" r="4" fill="#1a1212" stroke="#bfa58a" stroke-width="1.5"/><circle cx="50" cy="83" r="4" fill="#1a1212" stroke="#bfa58a" stroke-width="1.5"/>
+          </svg>
+          <div class="stage-go" id="badge-taipei">출발하기 ▶</div>
+        </div>
+      </div>
+
+      <!-- STAGE 02: 타이난 -->
+      <div class="stage-banner b-tainan" onclick="enterCity('tainan')">
+        <div class="stage-left">
+          <div class="cursor-arrow">▶</div>
+          <div class="stage-info">
+            <div class="st-num">STAGE 02 · 따스한 오후 햇살</div>
+            <div class="st-title">타이난 <span class="st-zh">台南</span></div>
+            <div class="st-desc">타이난 기차역 · 공자묘 붉은 대문(禮門) · 소원 패 걸기 · 온체 우육탕</div>
+          </div>
+        </div>
+        <div class="stage-right">
+          <svg class="stage-art" viewBox="0 0 120 90" fill="none">
+            <circle cx="24" cy="20" r="13" fill="#f7c873" opacity="0.45"/>
+            <path d="M20 28 Q60 40 100 28 L93 41 L27 41 Z" fill="#82221a"/>
+            <rect x="31" y="41" width="58" height="44" fill="#a83226"/>
+            <rect x="49" y="57" width="22" height="28" fill="#243823"/>
+            <rect x="44" y="45" width="32" height="9" fill="#2b1714"/>
+            <text x="51" y="52" fill="#f0c97d" font-size="7" font-family="Noto Serif TC">禮 門</text>
+            <circle cx="16" cy="74" r="11" fill="#3f7344"/><circle cx="104" cy="74" r="11" fill="#3f7344"/>
+          </svg>
+          <div class="stage-go" id="badge-tainan">출발하기 ▶</div>
+        </div>
+      </div>
+
+      <!-- STAGE 03: 가오슝 -->
+      <div class="stage-banner b-kaohsiung" onclick="enterCity('kaohsiung')">
+        <div class="stage-left">
+          <div class="cursor-arrow">▶</div>
+          <div class="stage-info">
+            <div class="st-num">STAGE 03 · 청량한 항구 바닷바람</div>
+            <div class="st-title">가오슝 <span class="st-zh">高雄</span></div>
+            <div class="st-desc">보얼예술특구 트램 · 페리 타고 치진섬 건너기 · 오징어구이 · 무지개 교회 · 등대</div>
+          </div>
+        </div>
+        <div class="stage-right">
+          <svg class="stage-art" viewBox="0 0 120 90" fill="none">
+            <circle cx="94" cy="20" r="12" fill="#ffe184" opacity="0.55"/>
+            <rect x="86" y="34" width="14" height="36" fill="#f5f1e6"/><polygon points="84,34 102,34 93,24" fill="#2b303a"/>
+            <rect x="20" y="50" width="44" height="16" rx="4" fill="#f8fafc"/><rect x="24" y="42" width="26" height="10" fill="#2c7da0"/><rect x="20" y="61" width="44" height="5" fill="#d9483b"/>
+            <path d="M8 73 Q30 65 52 73 T112 73" stroke="#56cfe1" stroke-width="4" stroke-linecap="round"/>
+            <path d="M16 82 Q38 75 60 82 T112 82" stroke="#48bfe3" stroke-width="3" opacity="0.7" stroke-linecap="round"/>
+          </svg>
+          <div class="stage-go" id="badge-kaohsiung">출발하기 ▶</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================
+     2. 3D 캔버스 & HUD
+     ========================================== -->
+<div id="game-stage"></div>
+
+<div id="hud">
+  <div class="hud-top">
+    <div class="retro-panel journal-mini" onclick="openJournal()">
+      <div class="jm-head"><span id="jm-city-title">📖 여행 수첩</span><span style="font-size:10px;color:#e6c291;">[열기]</span></div>
+      <div class="jm-row"><span>번체자</span><span class="jm-val" id="hud-words">0 / 5</span></div>
+      <div class="jm-row"><span>체험·심부름</span><span class="jm-val" id="hud-errands">0 / 2</span></div>
+      <div class="jm-row"><span id="hud-col-label">탐험</span><span class="jm-val" id="hud-cols">0 / 3</span></div>
+    </div>
+    <div class="goal-toast" id="goal-hint">여행을 시작해 보세요!</div>
+    <div class="hud-right-stack">
+      <div class="retro-panel loc-box"><div class="loc-zh" id="loc-zh">台灣</div><div class="loc-ko" id="loc-ko">산책 중</div></div>
+      <div class="top-btns">
+        <button class="mini-btn" id="ending-reopen-btn" style="display:none;" onclick="openEnding()">📮 엽서</button>
+        <button class="mini-btn" onclick="openJournal()">📖 수첩</button>
+        <button class="mini-btn" onclick="returnToTitle()">🗺️ 도시선택</button>
+      </div>
+    </div>
+  </div>
+  <div id="joy-zone"><div id="joy-knob"></div></div>
+  <div class="pc-hint"><b>이동:</b> WASD / 방향키<br><b>시점:</b> 화면 드래그 · 휠 확대<br><b>상호작용:</b> E 키 또는 버튼</div>
+  <button id="action-btn" onclick="triggerInteract()">💬 대화하기 [E]</button>
+</div>
+
+<!-- ==========================================
+     3. 대만어 티키타카 대화창
+     ========================================== -->
+<div id="chat-window">
+  <div class="chat-head">
+    <div class="chat-npc-title" id="chat-title">대화</div>
+    <div class="chat-head-btns">
+      <button class="chat-small-btn" id="toggle-ko-btn" onclick="toggleKorean()">해석 ON</button>
+      <button class="chat-close-btn" onclick="closeChat()">✕ 나가기</button>
+    </div>
+  </div>
+  <div id="chat-log"></div>
+  <div id="chat-choices"></div>
+</div>
+
+<!-- ==========================================
+     4. 수첩 & 완료 엽서 모달
+     ========================================== -->
+<div class="modal-backdrop" id="journal-modal" onclick="if(event.target===this) closeJournal()">
+  <div class="vintage-modal">
+    <div class="vm-head"><h2 id="journal-modal-title">📖 여행 수첩</h2><button class="chat-close-btn" onclick="closeJournal()">✕ 닫기</button></div>
+    <div class="sec-label">🏮 배운 대만 번체자 (카드를 누르면 대만어 발음이 나와요!)</div>
+    <div class="word-grid" id="journal-words"></div>
+    <div class="sec-label">✨ 이 도시의 체험 & 탐험 체크리스트</div>
+    <div class="checklist" id="journal-checklist"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="ending-modal">
+  <div class="vintage-modal postcard">
+    <div class="stamp-badge" id="end-stamp">TAIWAN WALK COMPLETED</div>
+    <h2 id="end-title">🏮 여행 완료 엽서 🏮</h2>
+    <div class="pc-sub" id="end-sub">給親愛的旅人</div>
+    <div class="pc-msg" id="end-msg"></div>
+    <div class="sec-label" style="text-align:left;">📖 이 도시에서 배운 대만어 5선 (터치해서 다시 듣기)</div>
+    <div class="word-grid" id="ending-words"></div>
+    <div class="pc-actions">
+      <button class="pc-btn" onclick="closeEnding()">🚶 이 도시 계속 산책하기</button>
+      <button class="pc-btn alt" onclick="closeEnding(); returnToTitle()">🗺️ 다른 도시 떠나기</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+  // =================================================
+  // 1. 사운드 & 인물별 대만어(zh-TW) 음성 엔진
+  // =================================================
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  let audioCtx = null, cachedVoices = [], speechTimer = null, speechSeqId = 0;
+
+  if ('speechSynthesis' in window) {
+    const loadV = () => { cachedVoices = speechSynthesis.getVoices(); };
+    loadV(); speechSynthesis.onvoiceschanged = loadV;
+  }
+
+  function unlockAudio() {
+    if (!audioCtx) audioCtx = new AudioCtx();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    if ('speechSynthesis' in window) {
+      cachedVoices = speechSynthesis.getVoices();
+      try { const w = new SpeechSynthesisUtterance(''); w.lang = 'zh-TW'; w.volume = 0; speechSynthesis.speak(w); } catch(e) {}
+    }
+  }
+
+  function playSfx(type) {
+    if (!audioCtx) audioCtx = new AudioCtx();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    const now = audioCtx.currentTime;
+    if (type === 'start' || type === 'select') {
+      osc.type = 'triangle'; osc.frequency.setValueAtTime(523, now); osc.frequency.setValueAtTime(659, now + 0.08);
+      gain.gain.setValueAtTime(0.11, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      osc.start(now); osc.stop(now + 0.22);
+    } else if (type === 'close') {
+      osc.type = 'triangle'; osc.frequency.setValueAtTime(440, now); osc.frequency.setValueAtTime(310, now + 0.07);
+      gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      osc.start(now); osc.stop(now + 0.18);
+    } else if (type === 'good') {
+      osc.type = 'triangle'; osc.frequency.setValueAtTime(587, now); osc.frequency.setValueAtTime(784, now + 0.09); osc.frequency.setValueAtTime(1046, now + 0.18);
+      gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+      osc.start(now); osc.stop(now + 0.36);
+    } else if (type === 'meow') {
+      osc.type = 'sine'; osc.frequency.setValueAtTime(680, now); osc.frequency.exponentialRampToValueAtTime(980, now + 0.12); osc.frequency.exponentialRampToValueAtTime(560, now + 0.34);
+      gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+      osc.start(now); osc.stop(now + 0.36);
+    } else if (type === 'horn') {
+      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(175, now); osc.frequency.linearRampToValueAtTime(165, now + 0.7);
+      gain.gain.setValueAtTime(0.06, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+      osc.start(now); osc.stop(now + 0.75);
+    } else if (type === 'fanfare') {
+      [523, 659, 784, 1046].forEach((f, idx) => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = 'triangle'; o.connect(g); g.connect(audioCtx.destination);
+        o.frequency.setValueAtTime(f, now + idx * 0.11);
+        g.gain.setValueAtTime(0.12, now + idx * 0.11); g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.45);
+        o.start(now + idx * 0.11); o.stop(now + idx * 0.11 + 0.45);
+      });
+    }
+  }
+
+  // 인물별 목소리 프로필 (할머니·할아버지·아저씨·아주머니·청년·나)
+  const VOICE_PROFILES = {
+    me:            { gender: 'female', pitch: 1.24, rate: 0.94 },
+    grandma:       { gender: 'female', pitch: 0.74, rate: 0.76 },
+    templeElder:   { gender: 'male',   pitch: 0.54, rate: 0.76 },
+    aming:         { gender: 'male',   pitch: 0.64, rate: 0.88 },
+    stationMaster: { gender: 'male',   pitch: 0.60, rate: 0.86 },
+    soupUncle:     { gender: 'male',   pitch: 0.66, rate: 0.90 },
+    xiaojie:       { gender: 'male',   pitch: 0.78, rate: 0.96 },
+    surfer:        { gender: 'male',   pitch: 0.80, rate: 0.98 },
+    ferryAuntie:   { gender: 'female', pitch: 0.96, rate: 0.92 },
+    squidAuntie:   { gender: 'female', pitch: 0.92, rate: 0.94 },
+    lina:          { gender: 'female', pitch: 1.32, rate: 0.96 }
+  };
+
+  function pickVoice(gender) {
+    const list = cachedVoices.length ? cachedVoices : (window.speechSynthesis ? speechSynthesis.getVoices() : []);
+    const tw = list.filter(v => /zh[-_]?TW/i.test(v.lang));
+    const pool = tw.length ? tw : list.filter(v => /^zh/i.test(v.lang));
+    if (!pool.length) return null;
+    const maleRe = /(male|yunjhe|zhiwei|kangkang|yunyang|yunxi|danny)/i;
+    const femaleRe = /(female|hsiaochen|hsiaoyu|yating|hanhan|meijia|ting|yaoyao|huihui)/i;
+    if (gender === 'male') return pool.find(v => maleRe.test(v.name)) || pool[pool.length - 1];
+    return pool.find(v => femaleRe.test(v.name)) || pool[0];
+  }
+
+  function stopSpeech() {
+    speechSeqId++;
+    clearTimeout(speechTimer);
+    if ('speechSynthesis' in window) { try { speechSynthesis.cancel(); } catch(e) {} }
+  }
+
+  function speakTW(text, persona = 'me', onDone = null) {
+    stopSpeech();
+    const mySeq = speechSeqId;
+    let finished = false;
+    const finish = () => {
+      if (finished || mySeq !== speechSeqId) return;
+      finished = true; clearTimeout(speechTimer);
+      if (onDone) onDone();
+    };
+    if (!('speechSynthesis' in window) || !text) { speechTimer = setTimeout(finish, 900); return; }
+
+    const prof = VOICE_PROFILES[persona] || VOICE_PROFILES.me;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'zh-TW'; u.pitch = prof.pitch; u.rate = prof.rate;
+    const v = pickVoice(prof.gender);
+    if (v) {
+      u.voice = v;
+      if (prof.gender === 'male' && /(male|yunjhe|zhiwei|kangkang)/i.test(v.name)) {
+        u.pitch = (persona === 'templeElder') ? 0.84 : (persona === 'xiaojie' || persona === 'surfer') ? 1.04 : 0.92;
+      }
+    }
+    window._activeUtterance = u;
+    u.onend = () => { setTimeout(finish, 260); };
+    u.onerror = () => { setTimeout(finish, 300); };
+    const estMs = Math.max(2400, Math.round((text.length * 310) / prof.rate) + 1200);
+    speechTimer = setTimeout(finish, estMs);
+    try { speechSynthesis.speak(u); } catch(e) { finish(); }
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('pop-toast');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2900);
+  }
+  function triggerCameraFlash() {
+    const fl = document.getElementById('flash-fx');
+    fl.style.opacity = '0.92'; playSfx('good');
+    setTimeout(() => { fl.style.opacity = '0'; }, 180);
+  }
+
+  // =================================================
+  // 2. 3개 도시 데이터 (단어 15개 · 체험 6개 · 탐험 9곳)
+  // =================================================
+  const CITY_CONFIG = {
+    taipei: {
+      nameKo: '타이베이', nameZh: '台北', colLabel: '길고양이',
+      stamp: 'TAIPEI WALK COMPLETED · 台北散步完成',
+      endTitle: '🏮 타이베이 여행 완료 엽서 🏮',
+      endSub: '給親愛的旅人 · 노을빛 타이베이에서의 추억',
+      endMsg: '307번 버스에서 내려 야시장의 <b>珍珠奶茶(버블티)</b>를 주문하고,<br>붉은 <b>무지개 다리(彩虹橋)</b>를 건너 <b>자유광장(自由廣場)</b>의 평안부적까지!<br>타이베이의 다정한 사람들과 길고양이 3마리가 여행 수첩을 가득 채워주었어요.',
+      words: [
+        { id: 'nihao', zh: '你好', read: '니하오 (nǐ hǎo)', ko: '안녕하세요' },
+        { id: 'boba', zh: '珍珠奶茶', read: '쩐주나이차 (zhēn zhū nǎi chá)', ko: '타피오카 버블티' },
+        { id: 'xiexie', zh: '謝謝', read: '시에시에 (xiè xie)', ko: '감사합니다' },
+        { id: 'paise', zh: '歹勢', read: '파이세 (대만어)', ko: '죄송해요 / 실례합니다' },
+        { id: 'keai', zh: '好可愛', read: '하오 커아이 (hǎo kě ài)', ko: '너무 귀여워!' }
+      ],
+      colNames: { mango: '🐈 야시장 치즈냥 망고(芒果)', boba: '🐈 무지개 다리 삼색냥 보바(波霸)', c101: '🐈 자유광장 턱시도냥 101' }
+    },
+    tainan: {
+      nameKo: '타이난', nameZh: '台南', colLabel: '고도 스탬프',
+      stamp: 'TAINAN WALK COMPLETED · 台南古都漫步',
+      endTitle: '⛩️ 타이난 여행 완료 엽서 ⛩️',
+      endSub: '給親愛的旅人 · 햇살 가득한 고도 타이난에서',
+      endMsg: '<b>타이난 기차역(臺南車站)</b>에서 출발해 붉은 벽돌 골목의 <b>온체 우육탕(牛肉湯)</b>을 맛보고,<br>공자묘의 붉은 대문 <b>禮門(예문)</b>을 지나 소원나무에 <b>平安健康</b> 소원 패까지 걸었어요!<br>시간이 천천히 흐르는 타이난의 따스한 오후가 영원히 기억될 거예요.',
+      words: [
+        { id: 'qingwen', zh: '請問', read: '칭원 (qǐng wèn)', ko: '실례지만 여쭤볼게요' },
+        { id: 'beefsoup', zh: '牛肉湯', read: '니우로우탕 (niú ròu tāng)', ko: '타이난 온체 우육탕' },
+        { id: 'howmuch', zh: '多少錢', read: '뚜어사오치엔 (duō shǎo qián)', ko: '얼마예요?' },
+        { id: 'yummy', zh: '好好吃', read: '하오하오츠 (hǎo hǎo chī)', ko: '정말 맛있어요!' },
+        { id: 'peace', zh: '平安健康', read: '핑안 찌엔캉 (píng ān jiàn kāng)', ko: '평안하고 건강하세요' }
+      ],
+      colNames: { st_station: '💮 타이난 기차역(臺南車站) 스탬프', st_limen: '💮 공자묘 붉은 대문(禮門) 포토 스탬프', st_hall: '💮 공자묘 대성전(大成殿) 스탬프' }
+    },
+    kaohsiung: {
+      nameKo: '가오슝', nameZh: '高雄', colLabel: '치진 포토',
+      stamp: 'KAOHSIUNG WALK COMPLETED · 高雄旗津航海',
+      endTitle: '⛴️ 가오슝 여행 완료 엽서 ⛴️',
+      endSub: '給親愛的旅人 · 바닷바람 부는 가오슝과 치진섬에서',
+      endMsg: '보얼예술특구 트램을 구경하고 구산 선착장에서 <b>페리(渡輪)</b>를 타고 <b>치진섬(旗津島)</b>으로!<br>바닷바람을 맞으며 <b>烤魷魚(오징어구이)</b>를 나누고 <b>무지개 교회</b>와 <b>치진 등대</b>까지 완주했어요.<br>푸른 바다처럼 시원한 가오슝의 추억이 완성되었습니다!',
+      words: [
+        { id: 'ticket', zh: '買票', read: '마이퍄오 (mǎi piào)', ko: '표를 사다' },
+        { id: 'boat', zh: '坐船', read: '쭈어추안 (zuò chuán)', ko: '배를 타다' },
+        { id: 'squid', zh: '烤魷魚', read: '카오요우위 (kǎo yóu yú)', ko: '치진 오징어구이' },
+        { id: 'looksea', zh: '看海', read: '칸하이 (kàn hǎi)', ko: '바다를 보다' },
+        { id: 'zsui', zh: '真水', read: '찐수이 (대만어)', ko: '진짜 예쁘다!' }
+      ],
+      colNames: { ph_rainbow: '📸 치진 무지개 교회(彩虹教堂)', ph_beach: '📸 치진 야자수 해변(旗津海灘)', ph_light: '📸 하얀 치진 등대(旗津燈塔)' }
+    }
+  };
+
+  function makeFreshCityProgress() {
+    return { words: new Set(), e1: 0, e2: 0, hasItem: false, cols: new Set(), endingShown: false };
+  }
+  const progress = {
+    taipei: makeFreshCityProgress(),
+    tainan: makeFreshCityProgress(),
+    kaohsiung: makeFreshCityProgress()
+  };
+
+  let currentCity = null;
+  let inChat = false, showKorean = true, activeNpcId = null;
+
+  function C() { return progress[currentCity]; }
+  function learnWord(id) {
+    if (!currentCity) return;
+    const p = C();
+    if (!p.words.has(id)) {
+      p.words.add(id);
+      const w = CITY_CONFIG[currentCity].words.find(x => x.id === id);
+      if (w) showToast(`📖 새 번체자 획득! ${w.zh} (${w.ko})`);
+      updateHud();
+    }
+  }
+
+  function getHeldItemType() {
+    if (currentCity === 'taipei' && C().e1 === 2) return 'boba';
+    if (currentCity === 'tainan' && C().e1 === 2) return 'soup';
+    if (currentCity === 'kaohsiung' && C().e2 === 2) return 'squid';
+    return null;
+  }
+
+  function updateHud() {
+    if (!currentCity) return;
+    const cfg = CITY_CONFIG[currentCity], p = C();
+    document.getElementById('jm-city-title').textContent = `📖 ${cfg.nameKo} 수첩`;
+    document.getElementById('hud-col-label').textContent = cfg.colLabel;
+
+    const eDone = (p.e1 === 3 ? 1 : 0) + (p.e2 === 3 ? 1 : 0);
+    const wEl = document.getElementById('hud-words'), eEl = document.getElementById('hud-errands'), cEl = document.getElementById('hud-cols');
+    wEl.textContent = `${p.words.size} / 5`; eEl.textContent = `${eDone} / 2`; cEl.textContent = `${p.cols.size} / 3`;
+    wEl.classList.toggle('done', p.words.size >= 5); eEl.classList.toggle('done', eDone >= 2); cEl.classList.toggle('done', p.cols.size >= 3);
+    document.getElementById('ending-reopen-btn').style.display = p.endingShown ? 'inline-block' : 'none';
+
+    // 도시별 다음 목표 안내
+    const hint = document.getElementById('goal-hint');
+    if (p.endingShown) {
+      hint.textContent = `✨ ${cfg.nameKo} 여행 수첩 완성! 자유롭게 산책해 보세요!`;
+    } else if (currentCity === 'taipei') {
+      if (p.e1 === 0) hint.textContent = '🚌 정류장 벤치 아메이 할머니께 말을 걸어보세요!';
+      else if (p.e1 === 1) hint.textContent = '🧋 길 건너 아밍 사장님께 버블티(珍珠奶茶) 사기!';
+      else if (p.e1 === 2) hint.textContent = '🧋 산 버블티를 정류장 아메이 할머니께 전해드리세요!';
+      else if (p.e2 === 0) hint.textContent = '🏮 야시장 북쪽의 샤오제에게 말을 걸어보세요!';
+      else if (p.e2 === 1 && !p.hasItem) hint.textContent = '🌉 오른쪽 붉은 무지개 다리를 건너 자유광장에서 부적 찾기!';
+      else if (p.hasItem && p.e2 < 3) hint.textContent = '🧧 찾은 평안부적을 야시장 샤오제에게 돌려주세요!';
+      else hint.textContent = `🐈 길고양이 쓰다듬기 (${p.cols.size}/3) & 자유광장 리나와 대화!`;
+    } else if (currentCity === 'tainan') {
+      if (p.e1 === 0) hint.textContent = '🚆 타이난 기차역 앞 역장 아저씨께 말을 걸어보세요!';
+      else if (p.e1 === 1) hint.textContent = '🍜 붉은 벽돌 골목 우육탕 아저씨께 牛肉湯 주문하기!';
+      else if (p.e1 === 2) hint.textContent = '🍜 따뜻한 우육탕을 기차역 역장 아저씨께 가져다 드리기!';
+      else if (p.e2 === 0) hint.textContent = '⛩️ 붉은 대문 禮門을 지나 공자묘 할아버지께 말 걸기!';
+      else if (p.e2 === 1) hint.textContent = '🏮 공자묘 소원나무(祈福樹)에 빨간 소원 패 걸기!';
+      else hint.textContent = `💮 타이난 고도 스탬프 3곳 찍기! (${p.cols.size}/3)`;
+    } else if (currentCity === 'kaohsiung') {
+      if (p.e1 === 0) hint.textContent = '🎫 구산 선착장 매표소 아주머니께 치진섬 배표 사기!';
+      else if (p.e1 === 1) hint.textContent = '⛴️ 선착장 부두로 걸어가 치진섬 행 페리 타기!';
+      else if (p.e2 === 0) hint.textContent = '🏝️ 치진섬 해변의 서퍼 아하이에게 말을 걸어보세요!';
+      else if (p.e2 === 1) hint.textContent = '🦑 치진 해산물 아주머니께 오징어구이(烤魷魚) 주문하기!';
+      else if (p.e2 === 2) hint.textContent = '🦑 오징어구이를 해변 서퍼 아하이에게 가져다 주세요!';
+      else hint.textContent = `📸 치진섬 포토스팟 3곳(무지개 교회·해변·등대) 찍기! (${p.cols.size}/3)`;
+    }
+
+    // 손에 든 아이템 표시 갱신
+    const held = getHeldItemType();
+    if (heldMeshes.boba) heldMeshes.boba.visible = (held === 'boba');
+    if (heldMeshes.soup) heldMeshes.soup.visible = (held === 'soup');
+    if (heldMeshes.squid) heldMeshes.squid.visible = (held === 'squid');
+
+    // 도시 특수 오브젝트 가시성 갱신
+    if (specialObjs.charm) specialObjs.charm.visible = !p.hasItem;
+    if (specialObjs.wishPlaque) specialObjs.wishPlaque.visible = (p.e2 === 3);
+
+    updateMarkers();
+  }
+
+  function checkEndingReady() {
+    if (!currentCity) return;
+    const p = C(), eDone = (p.e1 === 3 ? 1 : 0) + (p.e2 === 3 ? 1 : 0);
+    if (!p.endingShown && p.words.size >= 5 && eDone >= 2 && p.cols.size >= 3) {
+      p.endingShown = true;
+      document.getElementById('ending-reopen-btn').style.display = 'inline-block';
+      const b = document.getElementById('badge-' + currentCity);
+      if (b) { b.textContent = '✨ 여행 완료 ✔'; b.classList.add('cleared'); }
+      setTimeout(() => { playSfx('fanfare'); openEnding(); }, 600);
+    }
+  }
+
+  // =================================================
+  // 3. 대화창 UI & 3개 도시 전체 대만어 대본
+  // =================================================
+  function toggleKorean() {
+    showKorean = !showKorean;
+    document.getElementById('chat-window').classList.toggle('hide-ko', !showKorean);
+    document.getElementById('toggle-ko-btn').textContent = showKorean ? '해석 ON' : '해석 OFF';
+  }
+  function openChat(npcId, title) {
+    activeNpcId = npcId; inChat = true; playSfx('select');
+    document.getElementById('chat-title').textContent = title;
+    document.getElementById('chat-log').innerHTML = '';
+    document.getElementById('chat-choices').innerHTML = '';
+    document.getElementById('chat-window').classList.add('open');
+    document.getElementById('action-btn').classList.remove('visible');
+    runDialogueNode(npcId, 'start');
+  }
+  function closeChat() {
+    if (!inChat) return;
+    inChat = false; activeNpcId = null; stopSpeech(); playSfx('close');
+    document.getElementById('chat-window').classList.remove('open');
+    updateHud(); checkEndingReady();
+  }
+
+  function addBubble(who, persona, senderName, zh, read, ko, onDone = null) {
+    const log = document.getElementById('chat-log'), wrap = document.createElement('div');
+    wrap.className = `bubble-wrap ${who}`;
+    const safeZh = zh.replace(/'/g, "\\'");
+    wrap.innerHTML = `
+      <div class="bubble-sender">${senderName}</div>
+      <div class="bubble">
+        <div class="b-zh-row"><div class="b-zh">${zh}</div><button class="b-play" onclick="speakTW('${safeZh}','${persona}')">🔊</button></div>
+        <div class="b-sub">
+          <div class="b-read"><span class="lbl-tag lbl-read">발음</span>${read}</div>
+          <div class="b-ko"><span class="lbl-tag lbl-ko">뜻</span>${ko}</div>
+        </div>
+      </div>`;
+    log.appendChild(wrap); log.scrollTop = log.scrollHeight;
+    speakTW(zh, persona, onDone);
+  }
+
+  function setChoices(choices) {
+    const box = document.getElementById('chat-choices'); box.innerHTML = '';
+    if (!choices || !choices.length) {
+      const doneBtn = document.createElement('button'); doneBtn.className = 'reply-btn';
+      doneBtn.innerHTML = `<span class="reply-zh">拜拜！</span><span class="reply-read"><span class="lbl-tag lbl-read">발음</span>바이바이!</span><span class="reply-ko"><span class="lbl-tag lbl-ko">뜻</span>안녕히 계세요! (대화 마치고 산책하기)</span>`;
+      doneBtn.onclick = () => {
+        box.innerHTML = `<div class="choice-cap" style="color:#ffd166;">🔊 말하는 중...</div>`;
+        addBubble('me', 'me', '나', '拜拜！', '바이바이!', '안녕히 계세요!', () => { if (inChat) closeChat(); });
+      };
+      box.appendChild(doneBtn); return;
+    }
+    const cap = document.createElement('div'); cap.className = 'choice-cap'; cap.textContent = '▶ 대만어로 대답을 선택하세요:'; box.appendChild(cap);
+    choices.forEach(ch => {
+      const btn = document.createElement('button'); btn.className = 'reply-btn';
+      btn.innerHTML = `<span class="reply-zh">${ch.zh}</span><span class="reply-read"><span class="lbl-tag lbl-read">발음</span>${ch.read}</span><span class="reply-ko"><span class="lbl-tag lbl-ko">뜻</span>${ch.ko}</span>`;
+      btn.onclick = () => {
+        playSfx('select');
+        box.innerHTML = `<div class="choice-cap" style="color:#ffd166;">🔊 내 대답을 끝까지 말하는 중...</div>`;
+        addBubble('me', 'me', '나', ch.zh, ch.read, ch.ko, () => {
+          if (!inChat) return;
+          if (ch.action) ch.action();
+          if (ch.next) runDialogueNode(activeNpcId, ch.next);
+        });
+      };
+      box.appendChild(btn);
+    });
+  }
+
+  function npcSay(persona, name, zh, read, ko, choices) {
+    document.getElementById('chat-choices').innerHTML = `<div class="choice-cap" style="color:#d6b289;">🔊 상대방이 말하는 중...</div>`;
+    addBubble('npc', persona, name, zh, read, ko, () => { if (inChat) setChoices(choices); });
+  }
+
+  function runDialogueNode(npc, node) {
+    const p = C();
+    // ---------- STAGE 01: 타이베이 ----------
+    if (npc === 'grandma') {
+      const N = '阿美奶奶 (아메이 할머니)';
+      if (node === 'start') {
+        learnWord('nihao');
+        if (p.e1 === 0) npcSay('grandma', N, '你好！歡迎來台北玩！', '니하오! 환잉 라이 타이베이 완!', '안녕하세요! 타이베이 여행 온 걸 환영해!', [
+          { zh: '你好！很高興認識你！', read: '니하오! 헌 까오싱 런스 니!', ko: '안녕하세요! 만나서 반가워요!', next: 'ask' },
+          { zh: '你好！台北好漂亮！', read: '니하오! 타이베이 하오 퍄오량!', ko: '안녕하세요! 타이베이 너무 예뻐요!', next: 'ask' }
+        ]);
+        else if (p.e1 === 1) npcSay('grandma', N, '阿明就在馬路對面的珍珠奶茶店喔，過馬路要小心公車！', '아밍 찌우 짜이 마루 뚜이미엔 더 쩐주나이차 띠엔 오, 꿔 마루 야오 샤오신 공처!', '아밍네 가게는 길 건너에 있어, 길 건널 때 버스 조심하렴!', []);
+        else if (p.e1 === 2) npcSay('grandma', N, '回來啦！你手上拿的就是珍珠奶茶嗎？', '후이라이 라! 니 서우상 나 더 찌우 스 쩐주나이차 마?', '돌아왔구나! 손에 들고 있는 게 바로 버블티니?', [
+          { zh: '奶奶，珍珠奶茶買回來了！', read: '나이나이, 쩐주나이차 마이 후이라이 러!', ko: '할머니, 버블티 사 왔어요!', action: () => { p.e1 = 3; learnWord('xiexie'); playSfx('good'); showToast('🎉 할머니께 버블티를 전해드렸어요!'); updateHud(); }, next: 'done' }
+        ]);
+        else npcSay('grandma', N, '這杯珍珠奶茶好好喝喔！謝謝你，記得去彩虹橋走走喔！', '쩌 뻬이 쩐주나이차 하오하오허 오! 시에시에 니, 찌더 취 차이홍차오 저우저우 오!', '이 버블티 정말 맛있다! 고마워, 무지개 다리도 꼭 건너보렴!', []);
+      } else if (node === 'ask') {
+        npcSay('grandma', N, '我等公車等得有點口渴，可以幫我去對面買一杯珍珠奶茶嗎？', '워 덩 공처 덩 더 여우디엔 커우커, 커이 빵 워 취 뚜이미엔 마이 이 뻬이 쩐주나이차 마?', '버스 기다리느라 목이 좀 마르네, 길 건너서 버블티(珍珠奶茶) 한 잔만 사다 줄래?', [
+          { zh: '沒問題！我去幫你買！', read: '메이 원티! 워 취 빵 니 마이!', ko: '문제없어요! 제가 가서 사 올게요!', action: () => { p.e1 = 1; playSfx('good'); showToast('🧋 길 건너 아밍 사장님께 버블티 사기!'); updateHud(); }, next: 'acc' }
+        ]);
+      } else if (node === 'acc') npcSay('grandma', N, '謝謝你！阿明的店有紅白條紋帳篷，很好找喔！', '시에시에 니! 아밍 더 띠엔 여우 홍바이 탸오원 짱펑, 헌 하오 자오 오!', '고마워! 아밍네 가게는 빨간 줄무늬 천막이 있어서 찾기 쉬울 거야!', []);
+      else if (node === 'done') npcSay('grandma', N, '哇！太謝謝你了！珍珠好軟Q好好喝！', '와! 타이 시에시에 니 러! 쩐주 하오 루안 큐 하오하오허!', '우와! 정말 고마워! 타피오카 펄이 쫀득하고 너무 맛있다!', [{ zh: '不客氣！祝你身體健康！', read: '부 커치! 주 니 선티 찌엔캉!', ko: '천만에요! 건강하세요!', next: 'bye' }]);
+      else if (node === 'bye') npcSay('grandma', N, '你真貼心！往夜市那邊走，好像有年輕人在找東西喔。', '니 전 티에신! 왕 예스 나비엔 저우, 하오샹 여우 니엔칭런 짜이 자오 똥시 오.', '참 상냥하구나! 야시장 북쪽 골목에 어떤 청년이 뭘 찾고 있는 것 같더라.', []);
+    }
+    else if (npc === 'aming') {
+      const N = '阿明老闆 (아밍 사장님)';
+      if (node === 'start') {
+        if (p.e1 < 2) npcSay('aming', N, '歡迎光臨！請問今天想喝什麼呢？', '환잉 꽝린! 칭원 찐티엔 샹 허 선머 너?', '어서 오세요! 오늘 어떤 음료 드실래요?', [
+          { zh: '你好！我要一杯珍珠奶茶！', read: '니하오! 워 야오 이 뻬이 쩐주나이차!', ko: '안녕하세요! 버블티 한 잔 주세요!', next: 'sweet' },
+          { zh: '我要一碗牛肉麵！', read: '워 야오 이 완 니우로우미엔!', ko: '우육면 한 그릇 주세요!', next: 'wrong' }
+        ]);
+        else if (p.e1 === 2) npcSay('aming', N, '珍珠奶茶快拿去給阿美奶奶吧，趁冰冰的最好喝！', '쩐주나이차 콰이 나취 게이 아메이 나이나이 바, 천 빙빙 더 쭈이 하오허!', '시원할 때 얼른 아메이 할머니께 가져다드리세요!', []);
+        else npcSay('aming', N, '謝謝光臨！下次來台北還要來喝珍珠奶茶喔！', '시에시에 꽝린! 샤츠 라이 타이베이 하이야오 라이 허 쩐주나이차 오!', '감사합니다! 다음에 타이베이 오시면 또 버블티 드시러 오세요!', []);
+      } else if (node === 'wrong') npcSay('aming', N, '哈哈！我這裡是飲料店喔！我們招牌是珍珠奶茶，再點一次吧！', '하하! 워 쩌리 스 인랴오띠엔 오! 워먼 자오파이 스 쩐주나이차, 짜이 띠엔 이츠 바!', '하하! 여긴 음료 가게예요! 우리 대표 메뉴는 버블티랍니다, 다시 주문해 보세요!', [{ zh: '歹勢！我要一杯珍珠奶茶！', read: '파이세! 워 야오 이 뻬이 쩐주나이차!', ko: '죄송해요! 버블티 한 잔 주세요!', next: 'sweet' }]);
+      else if (node === 'sweet') {
+        learnWord('nihao'); learnWord('boba');
+        npcSay('aming', N, '好喔！甜度冰塊要怎麼調呢？台灣人都喜歡半糖少冰喔！', '하오 오! 티엔두 빙콰이 야오 전머 탸오 너? 타이완런 떠우 시환 반탕 사오빙 오!', '좋아요! 당도랑 얼음은 어떻게 할까요? 대만 사람들은 당도 반, 얼음 적게를 제일 좋아해요!', [
+          { zh: '半糖少冰，謝謝！', read: '반탕 사오빙, 시에시에!', ko: '당도 반, 얼음 적게 해주세요, 감사합니다!', action: () => { p.e1 = 2; playSfx('good'); showToast('🧋 버블티를 받았어요! 정류장 할머니께 전해드리세요!'); updateHud(); }, next: 'served' },
+          { zh: '微糖去冰，謝謝！', read: '웨이탕 취빙, 시에시에!', ko: '당도 조금, 얼음 빼주세요, 감사합니다!', action: () => { p.e1 = 2; playSfx('good'); showToast('🧋 버블티를 받았어요! 정류장 할머니께 전해드리세요!'); updateHud(); }, next: 'served' }
+        ]);
+      } else if (node === 'served') npcSay('aming', N, '太棒了！這是你的珍珠奶茶，拿好喔！', '타이빵 러! 쩌 스 니 더 쩐주나이차, 나하오 오!', '최고예요! 주문하신 버블티 나왔습니다, 잘 들고 가세요!', []);
+    }
+    else if (npc === 'xiaojie') {
+      const N = '小傑 (야시장 청년 샤오제)';
+      if (node === 'start') {
+        if (p.e2 === 3) npcSay('xiaojie', N, '謝謝你幫我找回平安符！祝你在台北玩得開心！', '시에시에 니 빵 워 자오후이 핑안푸! 주 니 짜이 타이베이 완 더 카이신!', '평안부적 찾아줘서 정말 고마워요! 타이베이에서 즐거운 시간 보내세요!', []);
+        else if (p.hasItem) {
+          learnWord('paise');
+          npcSay('xiaojie', N, '咦？你手上的紅色袋子，那是我的平安符嗎？', '이? 니 서우상 더 홍서 따이즈, 나 스 워 더 핑안푸 마?', '어? 손에 들고 계신 빨간 주머니, 혹시 제 평안부적인가요?', [
+            { zh: '對！我在自由廣場找到的！', read: '뚜이! 워 짜이 쯔요우 꽝창 자오따오 더!', ko: '맞아요! 자유광장에서 찾았어요!', action: () => { p.e2 = 3; playSfx('good'); showToast('🧧 샤오제에게 평안부적을 돌려줬어요!'); updateHud(); }, next: 'thanks' }
+          ]);
+        } else if (p.e2 === 0) {
+          learnWord('paise');
+          npcSay('xiaojie', N, '歹勢！不好意思打擾一下！', '파이세! 부하오이스 다라오 이샤!', '파이세(실례합니다)! 잠깐만 부탁 좀 드려도 될까요?', [
+            { zh: '不會！請問怎麼了？', read: '부후이! 칭원 전머 러?', ko: '괜찮아요! 무슨 일이세요?', next: 'exp' },
+            { zh: '歹勢是什麼意思呢？', read: '파이세 스 선머 이스 너?', ko: '파이세가 무슨 뜻이에요?', next: 'paise' }
+          ]);
+        } else npcSay('xiaojie', N, '往右邊走過紅色的彩虹橋，就會到自由廣場囉！平安符在發亮！', '왕 요우비엔 저우 꿔 홍서 더 차이홍차오, 찌우 후이 따오 쯔요우 꽝창 로! 핑안푸 짜이 파량!', '오른쪽으로 가서 빨간 무지개 다리를 건너면 자유광장이 나와요! 부적이 반짝이고 있어요!', []);
+      } else if (node === 'paise') npcSay('xiaojie', N, '歹勢是台語的不好意思喔！台灣人超常說的！其實我遇到一點麻煩。', '파이세 스 타이위 더 부하오이스 오! 타이완런 차오 창 수어 더! 치스 워 위따오 이디엔 마판.', '파이세는 대만어로 죄송해요·실례합니다라는 뜻이에요! 사실 제가 곤란한 일이 생겨서요.', [{ zh: '原來如此！什麼麻煩呢？', read: '위엔라이 루츠! 선머 마판 너?', ko: '그렇군요! 무슨 곤란한 일이세요?', next: 'exp' }]);
+      else if (node === 'exp') npcSay('xiaojie', N, '我剛才把很重要的紅色平安符掉在彩虹橋對面的自由廣場了，可以幫我找嗎？', '워 깡차이 바 헌 쫑야오 더 홍서 핑안푸 땨오 짜이 차이홍차오 뚜이미엔 더 쯔요우 꽝창 러, 커이 빵 워 자오 마?', '방금 소중한 빨간 평안부적을 무지개 다리 건너 자유광장에 떨어뜨렸어요, 찾아주실 수 있나요?', [{ zh: '沒問題！我現在過橋去找！', read: '메이 원티! 워 시엔짜이 꿔차오 취 자오!', ko: '문제없어요! 지금 다리 건너서 찾아올게요!', action: () => { p.e2 = 1; playSfx('good'); showToast('🌉 붉은 무지개 다리 건너 자유광장에서 부적 찾기!'); updateHud(); }, next: 'go' }]);
+      else if (node === 'go') npcSay('xiaojie', N, '太感謝了！往右邊過紅色的彩虹橋就能看到自由廣場喔！', '타이 깐시에 러! 왕 요우비엔 꿔 홍서 더 차이홍차오 찌우 넝 칸따오 쯔요우 꽝창 오!', '정말 감사해요! 오른쪽 빨간 무지개 다리를 건너면 바로 자유광장이에요!', []);
+      else if (node === 'thanks') npcSay('xiaojie', N, '太感謝你了！你真的是我的救星！台灣好玩嗎？', '타이 깐시에 니 러! 니 전더 스 워 더 찌우싱! 타이완 하오완 마?', '정말 감사해요! 진짜 저의 구세주예요! 대만 재밌으세요?', [{ zh: '超好玩！台灣人好親切！', read: '차오 하오완! 타이완런 하오 친치에!', ko: '완전 재밌어요! 대만 분들 너무 친절해요!', next: 'bye' }]);
+      else if (node === 'bye') npcSay('xiaojie', N, '哈哈，謝謝誇獎！祝你在台北有個美好的夜晚！', '하하, 시에시에 콰장! 주 니 짜이 타이베이 여우 거 메이하오 더 예완!', '하하, 칭찬 감사해요! 타이베이에서 멋진 밤 보내세요!', []);
+    }
+    else if (npc === 'lina') {
+      const N = '莉娜 (자유광장 사진가 리나)';
+      if (node === 'start') npcSay('lina', N, '你好！從自由廣場看過去的台北一零一好漂亮對吧？', '니하오! 총 쯔요우 꽝창 칸 꿔취 더 타이베이 이링이 하오 퍄오량 뚜이 바?', '안녕하세요! 자유광장에서 바라보는 타이베이 101 정말 예쁘죠?', [
+        { zh: '真的好漂亮！貓咪也好可愛！', read: '전더 하오 퍄오량! 마오미 예 하오 커아이!', ko: '정말 예뻐요! 고양이도 너무 귀여워요!', action: () => learnWord('keai'), next: 'offer' },
+        { zh: '你好！可以幫我拍張照嗎？', read: '니하오! 커이 빵 워 파이 장 자오 마?', ko: '안녕하세요! 기념사진 한 장 찍어주실 수 있나요?', next: 'snap' }
+      ]);
+      else if (node === 'offer') npcSay('lina', N, '你的白色漁夫帽也很可愛！要幫你在自由廣場拍一張紀念照嗎？', '니 더 바이서 위푸마오 예 헌 커아이! 야오 빵 니 짜이 쯔요우 꽝창 파이 이 장 찌니엔자오 마?', '하얀 버킷햇도 너무 귀여워요! 자유광장에서 기념사진 한 장 찍어드릴까요?', [{ zh: '好啊！謝謝你！', read: '하오 아! 시에시에 니!', ko: '좋아요! 감사합니다!', next: 'snap' }]);
+      else if (node === 'snap') { npcSay('lina', N, '準備好了嗎？一、二、三，笑一個！', '준베이 하오 러 마? 이, 얼, 싼, 샤오 이 거!', '준비됐나요? 하나, 둘, 셋, 스마일!', []); setTimeout(triggerCameraFlash, 1400); }
+    }
+
+    // ---------- STAGE 02: 타이난 ----------
+    else if (npc === 'stationMaster') {
+      const N = '臺南站長 (타이난 역장 아저씨)';
+      if (node === 'start') {
+        learnWord('qingwen');
+        if (p.e1 === 0) npcSay('stationMaster', N, '歡迎來到台南車站！今天台南的陽光很舒服對吧？', '환잉 라이따오 타이난 처짠! 찐티엔 타이난 더 양꽝 헌 수푸 뚜이 바?', '타이난 기차역에 오신 걸 환영합니다! 오늘 타이난 햇살 정말 기분 좋죠?', [
+          { zh: '請問，台南孔子廟怎麼走？', read: '칭원, 타이난 콩쯔먀오 전머 저우?', ko: '실례지만 여쭤볼게요, 타이난 공자묘는 어떻게 가나요?', next: 'ask_soup' },
+          { zh: '這裡的紅磚建築好美喔！', read: '쩌리 더 홍쫜 찌엔주 하오 메이 오!', ko: '여기 붉은 벽돌 건축물이 너무 아름다워요!', next: 'ask_soup' }
+        ]);
+        else if (p.e1 === 1) npcSay('stationMaster', N, '直走進入紅磚老街，就能看到阿伯的溫體牛肉湯攤位喔！', '즈저우 찐루 홍쫜 라오지에, 찌우 넝 칸따오 아보 더 원티 니우로우탕 탄웨이 오!', '앞으로 쭉 붉은 벽돌 골목으로 들어가면 아저씨의 온체 우육탕 노점이 보일 거예요!', []);
+        else if (p.e1 === 2) npcSay('stationMaster', N, '哇！這股香味，你真的幫我買到熱騰騰的牛肉湯了嗎？', '와! 쩌 구 샹웨이, 니 전더 빵 워 마이따오 러텅텅 더 니우로우탕 러 마?', '우와! 이 구수한 향기, 정말 따끈따끈한 우육탕을 사다 주셨나요?', [
+          { zh: '站長，熱騰騰的牛肉湯來了！', read: '짠장, 러텅텅 더 니우로우탕 라이 러!', ko: '역장님, 따끈따끈한 우육탕 왔어요!', action: () => { p.e1 = 3; learnWord('yummy'); playSfx('good'); showToast('🍜 역장님께 타이난 온체 우육탕을 전해드렸어요!'); updateHud(); }, next: 'soup_done' }
+        ]);
+        else npcSay('stationMaster', N, '台南的牛肉湯真的好好吃！別忘了去孔子廟的禮門走走喔！', '타이난 더 니우로우탕 전더 하오하오츠! 비에 왕러 취 콩쯔먀오 더 리먼 저우저우 오!', '타이난 우육탕 정말 너무 맛있어요! 공자묘의 붉은 대문 禮門에도 꼭 가보세요!', []);
+      } else if (node === 'ask_soup') {
+        npcSay('stationMaster', N, '往前走過府中街紅磚巷就是孔子廟的禮門！對了，我值班走不開，可以幫我買一碗牛肉湯嗎？', '왕치엔 저우 꿔 푸종지에 홍쫜샹 찌우 스 콩쯔먀오 더 리먼! 뚜이러, 워 즈반 저우부카이, 커이 빵 워 마이 이 완 니우로우탕 마?', '앞으로 푸중제 붉은 벽돌 골목을 지나면 바로 공자묘 禮門이에요! 참, 제가 근무 중이라 자리를 못 비우는데 우육탕 한 그릇만 사다 주실 수 있나요?', [
+          { zh: '好喔！我去買台南牛肉湯！', read: '하오 오! 워 취 마이 타이난 니우로우탕!', ko: '좋아요! 타이난 우육탕 사 올게요!', action: () => { p.e1 = 1; playSfx('good'); showToast('🍜 푸중제 골목에서 타이난 우육탕(牛肉湯) 주문하기!'); updateHud(); }, next: 'go_soup' }
+        ]);
+      } else if (node === 'go_soup') npcSay('stationMaster', N, '太感謝了！阿伯的店就在前面左邊的紅磚街上喔！', '타이 깐시에 러! 아보 더 띠엔 찌우 짜이 치엔미엔 쭈어비엔 더 홍쫜지에 상 오!', '정말 고마워요! 우육탕 아저씨 가게는 앞쪽 왼편 붉은 벽돌 거리에 있어요!', []);
+      else if (node === 'soup_done') npcSay('stationMaster', N, '喝一口湯⋯嗯！好好吃喔！台南果然是美食之都！', '허 이 커우 탕... 응! 하오하오츠 오! 타이난 꿔란 스 메이스 즈두!', '국물 한 모금... 음! 너무 맛있어요! 타이난은 역시 미식의 도시예요!', [
+        { zh: '真的好好吃！我也想去孔子廟看看！', read: '전더 하오하오츠! 워 예 샹 취 콩쯔먀오 칸칸!', ko: '정말 맛있어요! 저도 공자묘에 구경 가고 싶어요!', next: 'hint_temple' }
+      ]);
+      else if (node === 'hint_temple') npcSay('stationMaster', N, '穿過紅色的禮門進去，找陳爺爺學寫祈福卡吧！', '추안꿔 홍서 더 리먼 찐취, 자오 천예예 쉬에 시에 치푸카 바!', '붉은 대문 禮門을 통과해 들어가서 진 할아버지께 소원 패 쓰는 법을 배워보세요!', []);
+    }
+    else if (npc === 'soupUncle') {
+      const N = '阿伯 (우육탕 노포 아저씨)';
+      if (node === 'start') {
+        learnWord('beefsoup');
+        if (p.e1 < 2) npcSay('soupUncle', N, '來喔來喔！新鮮現燙的台南溫體牛肉湯，要來一碗嗎？', '라이 오 라이 오! 신시엔 시엔탕 더 타이난 원티 니우로우탕, 야오 라이 이 완 마?', '어서 와요 어서 와! 신선하게 바로 데쳐내는 타이난 온체 우육탕, 한 그릇 하실래요?', [
+          { zh: '請問，一碗牛肉湯多少錢？', read: '칭원, 이 완 니우로우탕 뚜어사오치엔?', ko: '여쭤볼게요, 우육탕 한 그릇에 얼마예요?', action: () => { learnWord('qingwen'); learnWord('howmuch'); }, next: 'price' },
+          { zh: '我要一碗牛肉湯，謝謝！', read: '워 야오 이 완 니우로우탕, 시에시에!', ko: '우육탕 한 그릇 주세요, 감사합니다!', next: 'ask_price' }
+        ]);
+        else npcSay('soupUncle', N, '趁熱拿給火車站的站長吧，台南牛肉湯就是要熱熱喝才讚！', '천 러 나 게이 후어처짠 더 짠장 바, 타이난 니우로우탕 찌우 스 야오 러러 허 차이 짠!', '뜨거울 때 얼른 기차역 역장님께 가져다드리세요, 타이난 우육탕은 뜨겁게 마셔야 최고예요!', []);
+      } else if (node === 'ask_price') {
+        learnWord('howmuch');
+        npcSay('soupUncle', N, '好咧！順便教你一句買東西必學的「多少錢」，一碗一百元喔！', '하오리에! 순비엔 쟈오 니 이 쥐 마이 똥시 비쉬에 더 뚜어사오치엔, 이 완 이바이 위엔 오!', '좋아요! 물건 살 때 꼭 쓰는 「얼마예요(多少錢)」도 알려드릴게요, 한 그릇에 100원이에요!', [
+          { zh: '太便宜了！我要一碗牛肉湯！', read: '타이 피엔이 러! 워 야오 이 완 니우로우탕!', ko: '정말 싸네요! 우육탕 한 그릇 주세요!', action: () => { p.e1 = 2; playSfx('good'); showToast('🍜 따끈한 牛肉湯(우육탕)을 받았어요! 역장님께 전해드리세요!'); updateHud(); }, next: 'served' }
+        ]);
+      } else if (node === 'price') {
+        npcSay('soupUncle', N, '一碗只要一百台幣，湯頭是用牛骨熬的，非常甜喔！', '이 완 즈야오 이바이 타이비, 탕터우 스 용 니우구 아오 더, 페이창 티엔 오!', '한 그릇에 딱 대만 돈 100원! 소뼈로 푹 고아서 국물이 아주 달큰하고 시원해요!', [
+          { zh: '聽起來好好吃！我要一碗牛肉湯！', read: '팅치라이 하오하오츠! 워 야오 이 완 니우로우탕!', ko: '듣기만 해도 맛있겠어요! 우육탕 한 그릇 주세요!', action: () => { p.e1 = 2; learnWord('yummy'); playSfx('good'); showToast('🍜 따끈한 牛肉湯(우육탕)을 받았어요! 역장님께 전해드리세요!'); updateHud(); }, next: 'served' }
+        ]);
+      } else if (node === 'served') npcSay('soupUncle', N, '來，端穩囉！小心燙手，祝你在台南玩得開心！', '라이, 돤원 로! 샤오신 탕서우, 주 니 짜이 타이난 완 더 카이신!', '자, 조심해서 드세요! 뜨거우니 손 조심하시고 타이난에서 즐겁게 보내세요!', []);
+    }
+    else if (npc === 'templeElder') {
+      const N = '陳爺爺 (공자묘 어르신)';
+      if (node === 'start') {
+        learnWord('peace');
+        if (p.e2 === 0) npcSay('templeElder', N, '歡迎走進全臺首學台南孔子廟！你剛才走過的禮門很美吧？', '환잉 저우찐 추안타이 서우쉬에 타이난 콩쯔먀오! 니 깡차이 저우꿔 더 리먼 헌 메이 바?', '대만 최초의 학당 타이난 공자묘에 잘 왔네! 방금 지나온 붉은 禮門이 참 아름답지?', [
+          { zh: '禮門真的很美！我也想掛祈福卡！', read: '리먼 전더 헌 메이! 워 예 샹 꽈 치푸카!', ko: '예문이 정말 아름다워요! 저도 소원 패를 걸고 싶어요!', next: 'give_wish' }
+        ]);
+        else if (p.e2 === 1) npcSay('templeElder', N, '帶著這張寫著平安健康的紅色祈福卡，掛到旁邊的大榕樹上吧！', '따이저 쩌 장 시에저 핑안 찌엔캉 더 홍서 치푸카, 꽈 따오 팡비엔 더 따롱수 상 바!', '平安健康이라고 적힌 이 빨간 소원 패를 옆에 있는 큰 반얀나무에 걸어보렴!', []);
+        else npcSay('templeElder', N, '紅色的祈福卡隨風飄揚，願你一路平安健康！', '홍서 더 치푸카 쑤이펑 퍄오양, 위엔 니 이루 핑안 찌엔캉!', '빨간 소원 패가 바람에 나부끼는구나, 언제나 평안하고 건강하기를 빌마!', []);
+      } else if (node === 'give_wish') {
+        npcSay('templeElder', N, '好啊！在卡片上寫下最溫暖的祝福「平安健康」，然後掛到旁邊的祈福樹上吧！', '하오 아! 짜이 카피엔 상 시에샤 쭈이 원누안 더 주푸 핑안 찌엔캉, 란허우 꽈 따오 팡비엔 더 치푸수 상 바!', '좋지! 패에 가장 따뜻한 축복인 「平安健康(평안하고 건강하세요)」를 적고 옆 소원나무에 걸어보렴!', [
+          { zh: '謝謝爺爺！祝您平安健康！', read: '시에시에 예예! 주 닌 핑안 찌엔캉!', ko: '감사합니다 할아버지! 평안하고 건강하세요!', action: () => { p.e2 = 1; playSfx('good'); showToast('🏮 옆 소원나무(祈福樹)로 가서 빨간 소원 패를 걸어보세요!'); updateHud(); }, next: 'ready' }
+        ]);
+      } else if (node === 'ready') npcSay('templeElder', N, '去吧，就在我左邊那棵發光的老榕樹喔！', '취 바, 찌우 짜이 워 쭈어비엔 나 커 파꽝 더 라오롱수 오!', '어서 가보렴, 바로 내 왼편에 빛나는 오래된 반얀나무란다!', []);
+    }
+
+    // ---------- STAGE 03: 가오슝 ----------
+    else if (npc === 'ferryAuntie') {
+      const N = '美玲阿姨 (구산 선착장 매표소 아주머니)';
+      if (node === 'start') {
+        learnWord('ticket');
+        if (p.e1 === 0) npcSay('ferryAuntie', N, '歡迎來到高雄鼓山輪渡站！要搭渡輪去對面的旗津島嗎？', '환잉 라이따오 까오숑 구산 룬뚜짠! 야오 다 뚜룬 취 뚜이미엔 더 치진따오 마?', '가오슝 구산 선착장에 오신 걸 환영해요! 페리 타고 건너편 치진섬에 가시나요?', [
+          { zh: '你好！我要買票坐船去旗津！', read: '니하오! 워 야오 마이퍄오 쭈어추안 취 치진!', ko: '안녕하세요! 표 사서 배 타고 치진섬에 갈래요!', action: () => { learnWord('boat'); p.e1 = 1; playSfx('good'); showToast('🎫 치진섬 페리 승선권 획득! 바로 앞 부두에서 배를 타세요!'); updateHud(); }, next: 'bought' },
+          { zh: '在這裡看海跟輕軌好棒喔！', read: '짜이 쩌리 칸하이 껀 칭궤이 하오 빵 오!', ko: '여기서 바다랑 경전철 트램 보는 거 너무 좋아요!', action: () => learnWord('looksea'), next: 'offer_ticket' }
+        ]);
+        else if (p.e1 === 1) npcSay('ferryAuntie', N, '船票已經買好囉！快走到前面碼頭坐船去旗津島吧！', '추안퍄오 이찡 마이하오 로! 콰이 저우따오 치엔미엔 마터우 쭈어추안 취 치진따오 바!', '배표는 이미 샀어요! 얼른 앞쪽 부두로 가서 치진섬 행 배를 타세요!', []);
+        else npcSay('ferryAuntie', N, '旗津島是不是超好玩？隨時都可以再坐船過去看海喔！', '치진따오 스부스 차오 하오완? 쑤이스 떠우 커이 짜이 쭈어추안 꿔취 칸하이 오!', '치진섬 완전 재밌지 않았어요? 언제든 다시 배 타고 바다 보러 건너가세요!', []);
+      } else if (node === 'offer_ticket') {
+        npcSay('ferryAuntie', N, '對呀！高雄港超美的！要不要現在買票坐船去旗津島呢？', '뚜이 야! 까오숑깡 차오 메이 더! 야오부야오 시엔짜이 마이퍄오 쭈어추안 취 치진따오 너?', '맞아요! 가오슝 항구 정말 예쁘죠! 지금 표 사서 배 타고 치진섬에 가보실래요?', [
+          { zh: '好！我要買票坐船去旗津！', read: '하오! 워 야오 마이퍄오 쭈어추안 취 치진!', ko: '좋아요! 표 사서 배 타고 치진섬 갈래요!', action: () => { learnWord('boat'); p.e1 = 1; playSfx('good'); showToast('🎫 치진섬 페리 승선권 획득! 앞 부두에서 배를 타세요!'); updateHud(); }, next: 'bought' }
+        ]);
+      } else if (node === 'bought') npcSay('ferryAuntie', N, '給你船票！高雄的渡輪連機車都會一起上船喔，快去前面搭船吧！', '게이 니 추안퍄오! 까오숑 더 뚜룬 리엔 찌처 떠우 후이 이치 상추안 오, 콰이 취 치엔미엔 다추안 바!', '자, 승선권이에요! 가오슝 페리는 스쿠터도 같이 배를 탄답니다, 어서 앞에서 배 타세요!', []);
+    }
+    else if (npc === 'surfer') {
+      const N = '阿海 (치진 해변 청년 아하이)';
+      if (node === 'start') {
+        learnWord('looksea');
+        if (p.e2 === 0) npcSay('surfer', N, '嗨！歡迎坐船來到旗津！在這裡吹海風看海最放鬆了！', '하이! 환잉 쭈어추안 라이따오 치진! 짜이 쩌리 추이 하이펑 칸하이 쭈이 팡송 러!', '안녕! 배 타고 치진섬에 온 걸 환영해! 여기서 바닷바람 쐬며 바다 보는 게 제일 힐링이지!', [
+          { zh: '這裡看海真的真水！', read: '쩌리 칸하이 전더 찐수이!', ko: '여기서 바다 보니까 진짜 예뻐요(진수이)!', action: () => learnWord('zsui'), next: 'ask_squid' },
+          { zh: '旗津有什麼好吃的嗎？', read: '치진 여우 선머 하오츠 더 마?', ko: '치진섬에 맛있는 먹거리가 있나요?', next: 'ask_squid' }
+        ]);
+        else if (p.e2 === 1) npcSay('surfer', N, '阿珠阿姨的烤魷魚攤就在碼頭旁邊，香味超迷人的！', '아주 아이 더 카오요우위 탄 찌우 짜이 마터우 팡비엔, 샹웨이 차오 미런 더!', '아주 아주머니 오징어구이 노점은 선착장 옆에 있어, 냄새가 끝내줘!', []);
+        else if (p.e2 === 2) npcSay('surfer', N, '哇！你拿著香噴噴的烤魷魚回來了！', '와! 니 나저 샹펀펀 더 카오요우위 후이라이 러!', '우와! 고소한 오징어구이를 들고 돌아왔구나!', [
+          { zh: '給你！現烤的旗津烤魷魚！', read: '게이 니! 시엔카오 더 치진 카오요우위!', ko: '여기요! 갓 구운 치진 오징어구이예요!', action: () => { p.e2 = 3; learnWord('zsui'); playSfx('good'); showToast('🦑 아하이에게 치진 오징어구이를 전해줬어요!'); updateHud(); }, next: 'squid_done' }
+        ]);
+        else npcSay('surfer', N, '一邊看海一邊吃烤魷魚，真水！別忘了去彩虹教堂跟白燈塔拍照喔！', '이비엔 칸하이 이비엔 츠 카오요우위, 찐수이! 비에 왕러 취 차이홍쟈오탕 껀 바이덩타 파이짜오 오!', '바다 보면서 먹는 오징어구이, 진짜 최고(찐수이)! 무지개 교회랑 하얀 등대 사진도 꼭 찍어봐!', []);
+      } else if (node === 'ask_squid') {
+        npcSay('surfer', N, '來旗津一定要吃現烤的「烤魷魚」！我剛好在顧衝浪板，可以幫我買一串烤魷魚嗎？', '라이 치진 이띵 야오 츠 시엔카오 더 카오요우위! 워 깡하오 짜이 구 총랑반, 커이 빵 워 마이 이 추안 카오요우위 마?', '치진섬에 오면 갓 구운 「오징어구이(烤魷魚)」를 꼭 먹어야 해! 내가 서핑보드를 지켜야 해서, 한 꼬치만 사다 줄 수 있어?', [
+          { zh: '沒問題！我去買烤魷魚！', read: '메이 원티! 워 취 마이 카오요우위!', ko: '문제없어요! 오징어구이 사 올게요!', action: () => { p.e2 = 1; playSfx('good'); showToast('🦑 치진 노점 아주머니께 오징어구이(烤魷魚) 주문하기!'); updateHud(); }, next: 'go_squid' }
+        ]);
+      } else if (node === 'go_squid') npcSay('surfer', N, '太棒了！阿珠阿姨就在左前方紅棚子那邊喔！', '타이빵 러! 아주 아이 찌우 짜이 쭈어치엔팡 홍펑즈 나비엔 오!', '최고야! 아주 아주머니는 왼쪽 앞 빨간 천막 노점에 계셔!', []);
+      else if (node === 'squid_done') npcSay('surfer', N, '咬一口⋯太香了！而且高雄人誇獎很美都會說台語的「真水」喔！', '야오 이 커우... 타이 샹 러! 얼치에 까오숑런 콰장 헌 메이 떠우 후이 수어 타이위 더 찐수이 오!', '한 입 베어 무니... 너무 고소해! 그리고 가오슝 사람들은 진짜 예쁠 때 대만어로 「찐수이(真水)」라고 한단다!', [
+        { zh: '旗津的海真的真水！', read: '치진 더 하이 전더 찐수이!', ko: '치진섬 바다 정말 예뻐요(찐수이)!', next: 'bye' }
+      ]);
+      else if (node === 'bye') npcSay('surfer', N, '哈哈講得超標準！記得去彩虹教堂、棕櫚海灘跟旗津燈塔拍美照喔！', '하하 쨩 더 차오 뱌오준! 찌더 취 차이홍쟈오탕, 종뤼 하이탄 껀 치진 덩타 파이 메이짜오 오!', '하하 발음 완전 정확한데! 무지개 교회, 야자수 해변, 치진 등대 3곳에서 예쁜 사진 꼭 찍고 가!', []);
+    }
+    else if (npc === 'squidAuntie') {
+      const N = '阿珠阿姨 (치진 오징어구이 아주머니)';
+      if (node === 'start') {
+        learnWord('squid');
+        if (p.e2 < 2) npcSay('squidAuntie', N, '來喔！現烤旗津大烤魷魚，刷上特製醬汁超香的喔！', '라이 오! 시엔카오 치진 따 카오요우위, 수아상 터즈 쨩즈 차오 샹 더 오!', '어서 와요! 갓 구운 치진 왕 오징어구이, 특제 소스를 발라서 냄새가 기가 막혀요!', [
+          { zh: '阿姨，我要一串烤魷魚！', read: '아이, 워 야오 이 추안 카오요우위!', ko: '아주머니, 오징어구이 한 꼬치 주세요!', action: () => { p.e2 = 2; playSfx('good'); showToast('🦑 고소한 烤魷魚(오징어구이)를 받았어요! 서퍼 아하이에게 전해줘요!'); updateHud(); }, next: 'served' }
+        ]);
+        else npcSay('squidAuntie', N, '趁熱拿去海邊吃吧，吹海風吃烤魷魚最享受了！', '천 러 나취 하이비엔 츠 바, 추이 하이펑 츠 카오요우위 쭈이 샹서우 러!', '따뜻할 때 해변에 가서 먹어요, 바닷바람 맞으며 먹는 오징어구이가 최고예요!', []);
+      } else if (node === 'served') npcSay('squidAuntie', N, '好咧！熱騰騰的烤魷魚給你，小心竹籤喔！', '하오리에! 러텅텅 더 카오요우위 게이 니, 샤오신 주치엔 오!', '자 여기요! 따끈따끈한 오징어구이 나왔어요, 꼬치 조심해요!', []);
+    }
+  }
+
+  // =================================================
+  // 4. 수첩 & 완료 엽서 UI
+  // =================================================
+  function renderWordCards(elId) {
+    const el = document.getElementById(elId), cfg = CITY_CONFIG[currentCity], p = C();
+    el.innerHTML = '';
+    cfg.words.forEach(w => {
+      const ok = p.words.has(w.id), card = document.createElement('div');
+      card.className = 'word-card' + (ok ? '' : ' locked');
+      card.innerHTML = ok
+        ? `<div class="wc-zh">${w.zh} 🔊</div><div class="wc-read">${w.read}</div><div class="wc-ko">${w.ko}</div>`
+        : `<div class="wc-zh">???</div><div class="wc-read">아직 배우지 않음</div><div class="wc-ko">${cfg.nameKo} 현지인과 대화해요</div>`;
+      if (ok) card.onclick = () => speakTW(w.zh, 'me');
+      el.appendChild(card);
+    });
+  }
+
+  function openJournal() {
+    if (!currentCity) return;
+    playSfx('select');
+    const cfg = CITY_CONFIG[currentCity], p = C();
+    document.getElementById('journal-modal-title').textContent = `📖 나의 ${cfg.nameKo}(${cfg.nameZh}) 여행 수첩`;
+    renderWordCards('journal-words');
+
+    const tasks = currentCity === 'taipei' ? [
+      ['🧋 아메이 할머니께 버블티(珍珠奶茶) 사다 드리기', p.e1 === 3],
+      ['🧧 자유광장에서 샤오제의 평안부적(平安符) 찾기', p.e2 === 3]
+    ] : currentCity === 'tainan' ? [
+      ['🍜 역장님께 타이난 온체 우육탕(牛肉湯) 사다 드리기', p.e1 === 3],
+      ['🏮 공자묘 소원나무에 빨간 소원 패(平安健康) 걸기', p.e2 === 3]
+    ] : [
+      ['⛴️ 구산 선착장에서 표 사고 페리 타고 치진섬 건너기', p.e1 === 3],
+      ['🦑 해변 청년 아하이에게 치진 오징어구이(烤魷魚) 사다 주기', p.e2 === 3]
+    ];
+
+    let html = tasks.map(([label, done]) => `<div class="chk-item ${done ? 'done' : ''}"><span>${label}</span><span>${done ? '완료 ✔' : '진행 중'}</span></div>`).join('');
+    Object.entries(cfg.colNames).forEach(([id, label]) => {
+      const done = p.cols.has(id);
+      html += `<div class="chk-item ${done ? 'done' : ''}"><span>${label}</span><span>${done ? '완료 ♥' : '찾는 중'}</span></div>`;
+    });
+    document.getElementById('journal-checklist').innerHTML = html;
+    document.getElementById('journal-modal').classList.add('open');
+  }
+  function closeJournal() { playSfx('close'); document.getElementById('journal-modal').classList.remove('open'); }
+
+  function openEnding() {
+    const cfg = CITY_CONFIG[currentCity];
+    document.getElementById('end-stamp').textContent = cfg.stamp;
+    document.getElementById('end-title').textContent = cfg.endTitle;
+    document.getElementById('end-sub').textContent = cfg.endSub;
+    document.getElementById('end-msg').innerHTML = cfg.endMsg;
+    renderWordCards('ending-words');
+    document.getElementById('ending-modal').classList.add('open');
+  }
+  function closeEnding() { playSfx('close'); document.getElementById('ending-modal').classList.remove('open'); }
+
+  function enterCity(cityId) {
+    unlockAudio(); playSfx('start');
+    currentCity = cityId;
+    document.getElementById('title-screen').classList.add('hidden');
+    document.getElementById('hud').classList.add('active');
+    if (!renderer) initThreeCore();
+    buildCityWorld(cityId);
+    updateHud();
+    const introMsg = cityId === 'taipei' ? '🚌 307번 타이베이 정류장에 도착했어요!' : cityId === 'tainan' ? '🚆 햇살 가득한 타이난 기차역(臺南車站)에 도착했어요!' : '⛴️ 바닷바람 부는 가오슝 구산 항구에 도착했어요!';
+    showToast(introMsg);
+  }
+  function returnToTitle() {
+    closeChat(); closeJournal(); closeEnding(); stopSpeech(); playSfx('close');
+    currentCity = null; ferryRiding = false;
+    document.getElementById('hud').classList.remove('active');
+    document.getElementById('title-screen').classList.remove('hidden');
+  }
+
+  // =================================================
+  // 5. Three.js HD 3D 엔진 & 공용 3D 모델 빌더
+  // =================================================
+  let scene, camera, renderer, worldGroup;
+  let playerGroup, leftLeg, rightLeg, leftArm, rightArm, heldMeshes = {};
+  let interactables = [], nearTarget = null, specialObjs = {};
+  let movingVehicles = []; // 버스 / 기차 / 트램
+  let ferryObj = null, ferryOnCijin = false, ferryRiding = false, ferryT = 0, ferryDir = 1;
+
+  const keys = {}, joyVec = { x: 0, y: 0 };
+  let camYaw = 0.72, camDist = 6.4, playerPos = new THREE.Vector3(), playerYaw = 0;
+
+  function makeSignTex(text, bg, fg, border = '#e8cfa0', vertical = true) {
+    const c = document.createElement('canvas'); c.width = vertical ? 256 : 512; c.height = vertical ? 768 : 256;
+    const ctx = c.getContext('2d'); ctx.fillStyle = bg; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.strokeStyle = border; ctx.lineWidth = 14; ctx.strokeRect(12, 12, c.width - 24, c.height - 24);
+    ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if (vertical) {
+      ctx.font = 'bold 110px "Noto Serif TC", serif';
+      const chars = text.split(''), step = (c.height - 80) / chars.length;
+      chars.forEach((ch, i) => ctx.fillText(ch, c.width / 2, 40 + step * (i + 0.5)));
+    } else { ctx.font = 'bold 80px "Noto Serif TC", serif'; ctx.fillText(text, c.width / 2, c.height / 2); }
+    const t = new THREE.CanvasTexture(c); t.anisotropy = 8; return t;
+  }
+  function makeMenuTex(title, rows, bg = '#3b2016') {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const ctx = c.getContext('2d'); ctx.fillStyle = bg; ctx.fillRect(0, 0, 512, 256);
+    ctx.strokeStyle = '#e5b368'; ctx.lineWidth = 10; ctx.strokeRect(10, 10, 492, 236);
+    ctx.fillStyle = '#ffe08a'; ctx.font = 'bold 38px "Noto Serif TC", serif'; ctx.textAlign = 'center'; ctx.fillText(title, 256, 54);
+    rows.forEach((row, i) => {
+      const y = 112 + i * 38; ctx.font = 'bold 25px "Noto Serif TC", sans-serif';
+      ctx.fillStyle = '#fff3d6'; ctx.textAlign = 'left'; ctx.fillText(row[0], 42, y);
+      ctx.fillStyle = '#fbbf24'; ctx.textAlign = 'right'; ctx.fillText(row[1], 470, y);
+    });
+    const t = new THREE.CanvasTexture(c); t.anisotropy = 8; return t;
+  }
+  function makeTileTex(c1, c2, repX, repY, tactile = false) {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d'); ctx.fillStyle = c1; ctx.fillRect(0, 0, 256, 256);
+    for (let y = 0; y < 256; y += 32) for (let x = 0; x < 256; x += 32) {
+      ctx.fillStyle = ((x + y) / 32) % 2 === 0 ? c1 : c2; ctx.fillRect(x + 1, y + 1, 30, 30);
+    }
+    if (tactile) { ctx.fillStyle = '#d4a644'; ctx.fillRect(212, 0, 20, 256); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repX, repY); t.anisotropy = 8; return t;
+  }
+  function makeBuildingTex(wallHex, accentHex, warmLit = true) {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d'); ctx.fillStyle = wallHex; ctx.fillRect(0, 0, 512, 512);
+    ctx.strokeStyle = 'rgba(40,24,18,0.18)'; ctx.lineWidth = 2;
+    for (let y = 0; y < 512; y += 24) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(512, y); ctx.stroke(); }
+    for (let x = 0; x < 512; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 512); ctx.stroke(); }
+    [[64, 60], [280, 60], [64, 240], [280, 240]].forEach(([wx, wy], idx) => {
+      ctx.fillStyle = '#33241d'; ctx.fillRect(wx - 8, wy - 8, 166, 126);
+      ctx.fillStyle = warmLit ? (idx % 2 === 0 ? '#f7cf86' : '#57463e') : '#5d7c8a'; ctx.fillRect(wx, wy, 150, 110);
+      ctx.strokeStyle = '#3b2b23'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(wx + 75, wy); ctx.lineTo(wx + 75, wy + 110); ctx.moveTo(wx, wy + 55); ctx.lineTo(wx + 150, wy + 55); ctx.stroke();
+    });
+    ctx.fillStyle = accentHex; ctx.fillRect(0, 395, 512, 18);
+    const t = new THREE.CanvasTexture(c); t.anisotropy = 8; return t;
+  }
+  function makeAwningTex(col1 = '#b53928', col2 = '#f4e6cc') {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d');
+    for (let x = 0; x < 256; x += 32) { ctx.fillStyle = (x / 32) % 2 === 0 ? col1 : col2; ctx.fillRect(x, 0, 32, 256); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 1); return t;
+  }
+  function makeCrochetTex() {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#faf6ee'; ctx.fillRect(0, 0, 256, 256);
+    ctx.strokeStyle = '#d6cebe'; ctx.lineWidth = 2;
+    for (let y = 12; y < 256; y += 24) for (let x = 12; x < 256; x += 24) { ctx.beginPath(); ctx.arc(x + ((y / 24) % 2) * 12, y, 6, 0, Math.PI * 2); ctx.stroke(); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 2); return t;
+  }
+  function createSkyDome(stops) {
+    const c = document.createElement('canvas'); c.width = 32; c.height = 512;
+    const ctx = c.getContext('2d'), grad = ctx.createLinearGradient(0, 0, 0, 512);
+    stops.forEach(([pos, col]) => grad.addColorStop(pos, col));
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, 32, 512);
+    return new THREE.Mesh(new THREE.SphereGeometry(150, 24, 16), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), side: THREE.BackSide, fog: false }));
+  }
+
+  // 소품: 버블티 컵 / 우육탕 그릇 / 오징어구이 꼬치
+  function createBobaCup(teaHex = 0xd4a373, strawHex = 0xef4444) {
+    const g = new THREE.Group();
+    const tea = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.055, 0.22, 12), new THREE.MeshStandardMaterial({ color: teaHex, roughness: 0.3 })); tea.position.y = 0.11; g.add(tea);
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.052, 0.06, 10), new THREE.MeshStandardMaterial({ color: 0x1c120d })); p.position.y = 0.03; g.add(p);
+    const st = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.28, 8), new THREE.MeshBasicMaterial({ color: strawHex })); st.position.set(0.01, 0.18, 0); st.rotation.z = -0.15; g.add(st);
+    return g;
+  }
+  function createSoupBowl() {
+    const g = new THREE.Group();
+    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.09, 0.11, 14), new THREE.MeshStandardMaterial({ color: 0xf4efe6 })); bowl.position.y = 0.06; g.add(bowl);
+    const broth = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.125, 0.02, 14), new THREE.MeshStandardMaterial({ color: 0x8f4324 })); broth.position.y = 0.11; g.add(broth);
+    const beef = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.03, 0.06), new THREE.MeshStandardMaterial({ color: 0xc95b49 })); beef.position.set(0, 0.125, 0); g.add(beef);
+    return g;
+  }
+  function createSquidSkewer() {
+    const g = new THREE.Group();
+    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.36, 8), new THREE.MeshStandardMaterial({ color: 0xdeb887 })); stick.position.y = 0.14; g.add(stick);
+    const sq = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.26, 8), new THREE.MeshStandardMaterial({ color: 0xc4492b, roughness: 0.5 })); sq.position.y = 0.24; sq.scale.set(1, 1, 0.45); g.add(sq);
+    return g;
+  }
+
+  // 본인 착장 커스텀 3D 주인공
+  function createCustomPlayer() {
+    const g = new THREE.Group();
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xf7cca9, roughness: 0.7 });
+    const hairMat = new THREE.MeshStandardMaterial({ color: 0x261c18, roughness: 0.8 });
+    const blackTopMat = new THREE.MeshStandardMaterial({ color: 0x1e1b1b, roughness: 0.85 });
+    const shortsMat = new THREE.MeshStandardMaterial({ color: 0xe8ddc2, roughness: 0.9 });
+    const shoeMat = new THREE.MeshStandardMaterial({ color: 0xf5f1e6, roughness: 0.6 });
+    const bagMat = new THREE.MeshStandardMaterial({ color: 0xf4f0e4, roughness: 0.65 });
+    const hatMat = new THREE.MeshStandardMaterial({ map: makeCrochetTex(), roughness: 0.88 });
+
+    function makeLeg(x) {
+      const p = new THREE.Group(); p.position.set(x, 0.92, 0);
+      const l = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.06, 0.78, 14), skinMat); l.position.y = -0.46; l.castShadow = true; p.add(l);
+      const sl = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.135, 0.34, 14), shortsMat); sl.position.y = -0.08; sl.castShadow = true; p.add(sl);
+      const sh = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, 0.25), shoeMat); sh.position.set(0, -0.87, 0.04); sh.castShadow = true; p.add(sh);
+      const sole = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.03, 0.26), new THREE.MeshStandardMaterial({ color: 0x9ca3af })); sole.position.set(0, -0.905, 0.04); p.add(sole);
+      return p;
+    }
+    rightLeg = makeLeg(-0.14); g.add(rightLeg); leftLeg = makeLeg(0.14); g.add(leftLeg);
+
+    const waist = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.23, 0.22, 16), shortsMat); waist.position.y = 1.03; waist.castShadow = true; g.add(waist);
+    const midriff = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.19, 0.06, 14), skinMat); midriff.position.y = 1.15; g.add(midriff);
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.19, 0.42, 16), blackTopMat); torso.position.y = 1.38; torso.castShadow = true; g.add(torso);
+
+    function makeArm(side) {
+      const p = new THREE.Group(); p.position.set(side * 0.26, 1.5, 0);
+      const sv = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.07, 0.16, 10), blackTopMat); sv.position.set(side * 0.01, -0.03, 0); sv.rotation.z = side * -0.18; p.add(sv);
+      const ar = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.045, 0.45, 10), skinMat); ar.position.set(side * 0.04, -0.28, 0); ar.rotation.z = side * -0.08; ar.castShadow = true; p.add(ar);
+      if (side === 1) {
+        const wb = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.012, 8, 14), shoeMat); wb.position.set(0.06, -0.45, 0); wb.rotation.x = Math.PI / 2; p.add(wb);
+        const wf = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.045, 0.04), new THREE.MeshStandardMaterial({ color: 0x111827 })); wf.position.set(0.11, -0.45, 0.01); p.add(wf);
+        // 손에 들 수 있는 도시별 음식 소품 3종!
+        heldMeshes.boba = createBobaCup(); heldMeshes.boba.position.set(0.05, -0.56, 0.14); heldMeshes.boba.visible = false; p.add(heldMeshes.boba);
+        heldMeshes.soup = createSoupBowl(); heldMeshes.soup.position.set(0.05, -0.52, 0.16); heldMeshes.soup.visible = false; p.add(heldMeshes.soup);
+        heldMeshes.squid = createSquidSkewer(); heldMeshes.squid.position.set(0.05, -0.52, 0.16); heldMeshes.squid.rotation.x = 0.5; heldMeshes.squid.visible = false; p.add(heldMeshes.squid);
+      }
+      return p;
+    }
+    rightArm = makeArm(-1); g.add(rightArm); leftArm = makeArm(1); g.add(leftArm);
+
+    const strap = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.018, 8, 20), bagMat); strap.position.set(-0.22, 1.33, 0); strap.rotation.y = Math.PI / 2; g.add(strap);
+    const bagBody = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.2, 0.24), bagMat); bagBody.position.set(-0.27, 1.08, -0.02); bagBody.castShadow = true; g.add(bagBody);
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.1, 10), skinMat); neck.position.y = 1.62; g.add(neck);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 24, 24), skinMat); head.position.y = 1.84; head.castShadow = true; g.add(head);
+
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1f1410 }), glintMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const blushMat = new THREE.MeshBasicMaterial({ color: 0xf2948d }), mouthMat = new THREE.MeshBasicMaterial({ color: 0xb84c4c });
+    [-0.082, 0.082].forEach(ex => {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 10), eyeMat); eye.scale.set(0.9, 1.15, 0.6); eye.position.set(ex, 1.84, 0.225); g.add(eye);
+      const glint = new THREE.Mesh(new THREE.SphereGeometry(0.01, 8, 8), glintMat); glint.position.set(ex + 0.01, 1.855, 0.243); g.add(glint);
+      const blush = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 10), blushMat); blush.scale.set(1.2, 0.65, 0.3); blush.position.set(ex * 1.45, 1.79, 0.21); g.add(blush);
+    });
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.017, 10, 10), new THREE.MeshStandardMaterial({ color: 0xeab690 })); nose.position.set(0, 1.81, 0.242); g.add(nose);
+    const smile = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.008, 8, 14, Math.PI), mouthMat); smile.position.set(0, 1.775, 0.226); smile.rotation.z = Math.PI; g.add(smile);
+
+    const hairBack = new THREE.Mesh(new THREE.CylinderGeometry(0.245, 0.27, 0.44, 18, 1, false, Math.PI * 0.42, Math.PI * 1.16), hairMat); hairBack.position.set(0, 1.73, -0.02); g.add(hairBack);
+    [-0.19, 0.19].forEach(hx => { const lock = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 0.34, 10), hairMat); lock.position.set(hx, 1.74, 0.08); g.add(lock); });
+    const hatCrown = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.25, 0.17, 22), hatMat); hatCrown.position.set(0, 2.02, -0.01); hatCrown.castShadow = true; g.add(hatCrown);
+    const hatTop = new THREE.Mesh(new THREE.SphereGeometry(0.23, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), hatMat); hatTop.position.set(0, 2.1, -0.01); g.add(hatTop);
+    const hatBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.35, 0.11, 26, 1, true), hatMat); hatBrim.material.side = THREE.DoubleSide; hatBrim.position.set(0, 1.94, -0.01); hatBrim.castShadow = true; g.add(hatBrim);
+    return g;
+  }
+
+  function createNPCMesh({ shirt, pants, hair, hat, glasses, apron }) {
+    const g = new THREE.Group(), skin = new THREE.MeshStandardMaterial({ color: 0xebb991, roughness: 0.72 });
+    const sMat = new THREE.MeshStandardMaterial({ color: shirt, roughness: 0.85 }), pMat = new THREE.MeshStandardMaterial({ color: pants, roughness: 0.88 }), hMat = new THREE.MeshStandardMaterial({ color: hair, roughness: 0.85 });
+    [-0.13, 0.13].forEach(x => { const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.78, 12), pMat); leg.position.set(x, 0.42, 0); leg.castShadow = true; g.add(leg); });
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.25, 0.82, 16), sMat); body.position.y = 1.15; body.castShadow = true; g.add(body);
+    if (apron) { const ap = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.62, 0.14), new THREE.MeshStandardMaterial({ color: apron })); ap.position.set(0, 1.04, 0.18); g.add(ap); }
+    [-1, 1].forEach(s => { const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.05, 0.45, 10), skin); arm.position.set(s * 0.29, 1.24, 0.06); arm.rotation.x = -0.3; arm.rotation.z = s * -0.14; g.add(arm); });
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 20), skin); head.position.y = 1.78; head.castShadow = true; g.add(head);
+    [-0.072, 0.072].forEach(ex => {
+      const e = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 8), new THREE.MeshBasicMaterial({ color: 0x1a110e })); e.position.set(ex, 1.8, 0.205); g.add(e);
+      if (glasses) { const gf = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.007, 8, 14), new THREE.MeshBasicMaterial({ color: 0x3b2820 })); gf.position.set(ex, 1.8, 0.22); g.add(gf); }
+    });
+    const smile = new THREE.Mesh(new THREE.TorusGeometry(0.038, 0.008, 8, 12, Math.PI), new THREE.MeshBasicMaterial({ color: 0x8f3a32 })); smile.position.set(0, 1.72, 0.21); smile.rotation.z = Math.PI; g.add(smile);
+    const hairTop = new THREE.Mesh(new THREE.SphereGeometry(0.23, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), hMat); hairTop.position.set(0, 1.84, -0.02); g.add(hairTop);
+    if (hat) {
+      const cMat = new THREE.MeshStandardMaterial({ color: hat });
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.235, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), cMat); cap.position.y = 1.88; g.add(cap);
+      const visor = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.04, 0.2), cMat); visor.position.set(0, 1.9, 0.21); g.add(visor);
+    }
+    return g;
+  }
+
+  function createFloatingMarker(colorHex) {
+    const m = new THREE.Group();
+    m.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), new THREE.MeshBasicMaterial({ color: colorHex })));
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.02, 8, 20), new THREE.MeshBasicMaterial({ color: 0xfff3c4 })); ring.rotation.x = Math.PI / 2; m.add(ring);
+    return m;
+  }
+
+  function createScooter(colorHex) {
+    const sc = new THREE.Group(), bm = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.35 }), dm = new THREE.MeshStandardMaterial({ color: 0x1f2226, roughness: 0.8 });
+    [-0.52, 0.52].forEach(z => { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.14, 14), dm); w.rotation.z = Math.PI / 2; w.position.set(0, 0.22, z); w.castShadow = true; sc.add(w); });
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.95), dm); deck.position.set(0, 0.28, 0); sc.add(deck);
+    const rear = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.36, 0.72), bm); rear.position.set(0, 0.5, -0.35); sc.add(rear);
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.12, 0.62), dm); seat.position.set(0, 0.72, -0.32); sc.add(seat);
+    const front = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.74, 0.26), bm); front.position.set(0, 0.62, 0.45); front.rotation.x = -0.18; sc.add(front);
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.64, 8), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.8 })); handle.rotation.z = Math.PI / 2; handle.position.set(0, 1.0, 0.38); sc.add(handle);
+    return sc;
+  }
+
+  function createPlasticStool(col = 0xc9352b) {
+    const s = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.45 });
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.06, 12), mat); top.position.y = 0.44; s.add(top);
+    [[-0.13,-0.13],[0.13,-0.13],[-0.13,0.13],[0.13,0.13]].forEach(([x,z]) => { const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.02, 0.44, 6), mat); leg.position.set(x, 0.22, z); s.add(leg); });
+    return s;
+  }
+
+  function createPalmTree() {
+    const p = new THREE.Group(), trMat = new THREE.MeshStandardMaterial({ color: 0x7c583c }), lfMat = new THREE.MeshStandardMaterial({ color: 0x3b8744, side: THREE.DoubleSide });
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.24, 4.2, 8), trMat); trunk.position.y = 2.1; trunk.rotation.z = 0.08; trunk.castShadow = true; p.add(trunk);
+    for (let i = 0; i < 6; i++) {
+      const a = (Math.PI * 2 / 6) * i, leaf = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.08, 1.9), lfMat);
+      leaf.position.set(0.16 + Math.sin(a) * 0.85, 4.2, Math.cos(a) * 0.85); leaf.rotation.y = a; leaf.rotation.x = 0.42; leaf.castShadow = true; p.add(leaf);
+    }
+    return p;
+  }
+
+  // 재사용 가능한 정성스러운 대만 노점 빌더 (버블티/우육탕/오징어구이 공통!)
+  function createVendorStall({ signText, signBg, awningCol, menuTitle, menuRows, npcOpt, propType }) {
+    const shop = new THREE.Group(), wood = new THREE.MeshStandardMaterial({ color: 0x73442a, roughness: 0.8 }), slabM = new THREE.MeshStandardMaterial({ color: 0xede0c8, roughness: 0.45 }), metal = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.3, metalness: 0.7 });
+    const bw = new THREE.Mesh(new THREE.BoxGeometry(0.24, 3.1, 3.6), new THREE.MeshStandardMaterial({ map: makeBuildingTex('#e5d5bc', '#9c6644', true) })); bw.position.set(-1.3, 1.55, 0); shop.add(bw);
+    const bc = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.95, 3.2), wood); bc.position.set(-0.92, 0.48, 0); shop.add(bc);
+    [-0.85, 0, 0.85].forEach(tz => { const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.48, 14), metal); pot.position.set(-0.92, 1.2, tz); shop.add(pot); });
+
+    const fc = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.96, 3.5), wood); fc.position.set(0.45, 0.48, 0); fc.castShadow = true; shop.add(fc);
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.08, 3.65), slabM); slab.position.set(0.45, 0.98, 0); shop.add(slab);
+    const menu = new THREE.Mesh(new THREE.PlaneGeometry(2.55, 0.78), new THREE.MeshBasicMaterial({ map: makeMenuTex(menuTitle, menuRows) })); menu.rotation.y = Math.PI / 2; menu.position.set(0.84, 0.52, 0); shop.add(menu);
+
+    if (propType === 'boba') {
+      const sealer = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.52, 0.36), new THREE.MeshStandardMaterial({ color: 0xd9483b })); sealer.position.set(0.45, 1.28, -1.3); shop.add(sealer);
+      const c1 = createBobaCup(0xd4a373, 0xef4444); c1.position.set(0.55, 1.02, 0.55); shop.add(c1);
+      const c2 = createBobaCup(0xe9c46a, 0x10b981); c2.position.set(0.55, 1.02, 0.85); shop.add(c2);
+    } else if (propType === 'soup') {
+      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.3, 0.36, 16), metal); pot.position.set(0.45, 1.2, -1.1); shop.add(pot);
+      const b1 = createSoupBowl(); b1.position.set(0.52, 1.02, 0.65); shop.add(b1);
+      const b2 = createSoupBowl(); b2.position.set(0.52, 1.02, 1.05); shop.add(b2);
+    } else if (propType === 'squid') {
+      const grill = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.22, 1.0), new THREE.MeshStandardMaterial({ color: 0x262626 })); grill.position.set(0.46, 1.12, -1.0); shop.add(grill);
+      const coals = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.05, 0.85), new THREE.MeshBasicMaterial({ color: 0xff5a1f })); coals.position.set(0.46, 1.24, -1.0); shop.add(coals);
+      [0.55, 0.85, 1.15].forEach(sz => { const sq = createSquidSkewer(); sq.position.set(0.52, 1.04, sz); sq.rotation.z = 0.25; shop.add(sq); });
+    }
+
+    [-1.68, 1.68].forEach(pz => { const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.85, 0.12), wood); post.position.set(0.78, 1.42, pz); shop.add(post); });
+    const awning = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.12, 3.9), new THREE.MeshStandardMaterial({ map: makeAwningTex(awningCol, '#f4e6cc') })); awning.position.set(0.1, 2.85, 0); awning.rotation.z = -0.16; awning.castShadow = true; shop.add(awning);
+    const topSign = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.62, 3.5), new THREE.MeshBasicMaterial({ map: makeSignTex(signText, signBg, '#ffe49e', '#e5b368', false) })); topSign.position.set(0.88, 3.08, 0); shop.add(topSign);
+    [-1.05, 0, 1.05].forEach(lz => { const b = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 10), new THREE.MeshBasicMaterial({ color: 0xffe49e })); b.position.set(0.55, 2.48, lz); shop.add(b); });
+    const light = new THREE.PointLight(0xffcb80, 1.6, 8); light.position.set(0.35, 2.35, 0); shop.add(light);
+
+    const npc = createNPCMesh(npcOpt); npc.position.set(-0.22, 0, -0.05); npc.rotation.y = Math.PI / 2; shop.add(npc);
+    return shop;
+  }
+
+  // 타이베이 307번 버스 (굴러가는 바퀴 4개 + 창문/실내좌석/사이드미러/지붕에어컨)
+  function createDetailedTaiwanBus() {
+    const bus = new THREE.Group();
+    const cream = new THREE.MeshStandardMaterial({ color: 0xf0e7d5, roughness: 0.45 }), green = new THREE.MeshStandardMaterial({ color: 0x2d6e52, roughness: 0.5 });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x262930, metalness: 0.4 }), glass = new THREE.MeshStandardMaterial({ color: 0x22303c, metalness: 0.6, transparent: true, opacity: 0.72 });
+    const tireM = new THREE.MeshStandardMaterial({ color: 0x1a1a1c, roughness: 0.9 }), rimM = new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.7 });
+    const ch = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.55, 7.6), dark); ch.position.y = 0.68; ch.castShadow = true; bus.add(ch);
+    const lb = new THREE.Mesh(new THREE.BoxGeometry(2.54, 0.85, 7.5), green); lb.position.y = 1.28; lb.castShadow = true; bus.add(lb);
+    for (let z = -2.6; z <= 1.8; z += 1.1) [-0.75, 0.75].forEach(sx => { const s = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.45), new THREE.MeshStandardMaterial({ color: 0x3b6e8c })); s.position.set(sx, 1.95, z); bus.add(s); });
+    const ig = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.08, 6.2), new THREE.MeshBasicMaterial({ color: 0xffe9b8 })); ig.position.set(0, 2.72, -0.2); bus.add(ig);
+    const rf = new THREE.Mesh(new THREE.BoxGeometry(2.56, 0.48, 7.55), cream); rf.position.y = 2.95; rf.castShadow = true; bus.add(rf);
+    for (let z = -3.65; z <= 3.65; z += 1.46) [-1.24, 1.24].forEach(px => { const p = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.08, 0.14), cream); p.position.set(px, 2.22, z); bus.add(p); });
+    const bw = new THREE.Mesh(new THREE.BoxGeometry(2.52, 1.1, 0.14), cream); bw.position.set(0, 2.22, -3.7); bus.add(bw);
+    const fg = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 1.05), glass); fg.position.set(0, 2.2, 3.77); bus.add(fg);
+    const lg = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 1.02), glass); lg.rotation.y = -Math.PI / 2; lg.position.set(-1.27, 2.22, 0); bus.add(lg);
+    const rg = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 1.02), glass); rg.rotation.y = Math.PI / 2; rg.position.set(1.27, 2.22, 0); bus.add(rg);
+    const ac = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.34, 2.8), new THREE.MeshStandardMaterial({ color: 0xe2ddd2 })); ac.position.set(0, 3.34, -0.3); bus.add(ac);
+    const led = new THREE.Mesh(new THREE.PlaneGeometry(1.85, 0.36), new THREE.MeshBasicMaterial({ map: makeSignTex('307 臺北車站', '#1a1512', '#ffcb47', '#4a3d33', false) })); led.position.set(0, 2.95, 3.79); bus.add(led);
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 0.24), new THREE.MeshBasicMaterial({ map: makeSignTex('KKA-1288', '#f8fafc', '#15803d', '#15803d', false) })); pl.position.set(0, 0.72, 3.82); bus.add(pl);
+    [-0.92, 0.92].forEach(hx => { const hl = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.22, 0.08), new THREE.MeshBasicMaterial({ color: 0xfff0b3 })); hl.position.set(hx, 0.92, 3.78); bus.add(hl); const tl = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.22, 0.08), new THREE.MeshBasicMaterial({ color: 0xef4444 })); tl.position.set(hx, 1.0, -3.78); bus.add(tl); });
+    [-1, 1].forEach(s => { const a = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.45, 8), dark); a.rotation.z = Math.PI / 2; a.position.set(s * 1.42, 2.35, 3.55); bus.add(a); const m = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.34, 0.16), dark); m.position.set(s * 1.62, 2.25, 3.58); bus.add(m); });
+    const wheels = [];
+    [[-1.22, 0.46, 2.3], [1.22, 0.46, 2.3], [-1.22, 0.46, -2.2], [1.22, 0.46, -2.2]].forEach(([wx, wy, wz]) => {
+      const wg = new THREE.Group();
+      const t = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.34, 20), tireM); t.rotation.z = Math.PI / 2; t.castShadow = true; wg.add(t);
+      const r = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.36, 14), rimM); r.rotation.z = Math.PI / 2; wg.add(r);
+      wg.add(new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.08, 0.44), dark));
+      wg.position.set(wx, wy, wz); bus.add(wg); wheels.push(wg);
+    });
+    return { mesh: bus, wheels };
+  }
+
+  // 타이난 대만철도 기차 (台鐵 區間車) & 가오슝 경전철 트램
+  function createRailVehicle(bodyCol, stripeCol, labelText, cars = 2) {
+    const train = new THREE.Group();
+    const bm = new THREE.MeshStandardMaterial({ color: bodyCol, roughness: 0.35, metalness: 0.25 }), sm = new THREE.MeshStandardMaterial({ color: stripeCol, roughness: 0.45 }), wm = new THREE.MeshStandardMaterial({ color: 0x1e2c38, metalness: 0.6 });
+    for (let i = 0; i < cars; i++) {
+      const z = i * 8.4 - ((cars - 1) * 4.2);
+      const car = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.5, 7.8), bm); car.position.set(0, 1.65, z); car.castShadow = true; train.add(car);
+      const st = new THREE.Mesh(new THREE.BoxGeometry(2.54, 0.45, 7.82), sm); st.position.set(0, 1.05, z); train.add(st);
+      const win = new THREE.Mesh(new THREE.BoxGeometry(2.54, 0.78, 6.6), wm); win.position.set(0, 2.0, z); train.add(win);
+      [-2.5, 2.5].forEach(wz => [-1.1, 1.1].forEach(wx => {
+        const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.24, 14), new THREE.MeshStandardMaterial({ color: 0x222 }));
+        wh.rotation.z = Math.PI / 2; wh.position.set(wx, 0.36, z + wz); train.add(wh);
+      }));
+    }
+    const led = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.38), new THREE.MeshBasicMaterial({ map: makeSignTex(labelText, '#111827', '#86efac', '#334155', false) }));
+    led.position.set(0, 2.5, (cars * 4.2) - 0.25); train.add(led);
+    return train;
+  }
+
+  // 가오슝 치진섬 페리 (旗鼓輪 — 스쿠터 2대 탑승 + 2층 객실 + 물보라!)
+  function createKaohsiungFerry() {
+    const f = new THREE.Group();
+    const white = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 }), blue = new THREE.MeshStandardMaterial({ color: 0x1d6f96, roughness: 0.45 }), red = new THREE.MeshStandardMaterial({ color: 0xc93b2b, roughness: 0.5 }), deckM = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.8 });
+    // 선체
+    const hull = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.9, 3.8), red); hull.position.y = 0.05; hull.castShadow = true; f.add(hull);
+    const upperHull = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.5, 4.0), white); upperHull.position.y = 0.65; f.add(upperHull);
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.12, 3.6), deckM); deck.position.y = 0.92; f.add(deck);
+    // 2층 객실 & 조타실
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(3.1, 1.35, 3.1), white); cabin.position.set(-0.5, 2.4, 0); cabin.castShadow = true; f.add(cabin);
+    const cabWin = new THREE.Mesh(new THREE.BoxGeometry(3.16, 0.55, 2.7), new THREE.MeshStandardMaterial({ color: 0x1e3a5f, metalness: 0.5 })); cabWin.position.set(-0.5, 2.55, 0); f.add(cabWin);
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.18, 3.3), blue); roof.position.set(-0.5, 3.15, 0); f.add(roof);
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 0.46), new THREE.MeshBasicMaterial({ map: makeSignTex('旗鼓輪 · 旗津渡輪', '#164e63', '#fde047', '#ffffff', false) }));
+    sign.position.set(-0.5, 2.1, 1.6); f.add(sign);
+    // 기둥 4개
+    [[-1.8,-1.4],[1.0,-1.4],[-1.8,1.4],[1.0,1.4]].forEach(([px,pz]) => { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.6, 8), white); p.position.set(px, 1.7, pz); f.add(p); });
+    // 대만 페리 특유: 1층 갑판에 함께 타고 있는 스쿠터 2대!
+    const scA = createScooter(0x2a9d8f); scA.position.set(-1.3, 0.98, -0.9); scA.rotation.y = Math.PI / 2; f.add(scA);
+    const scB = createScooter(0xe76f51); scB.position.set(-1.3, 0.98, 0.9); scB.rotation.y = Math.PI / 2; f.add(scB);
+    return f;
+  }
+
+  // 타이난 사진 속 바로 그 붉은 대문 禮門!
+  function createTainanLiMenGate() {
+    const g = new THREE.Group();
+    const redWall = new THREE.MeshStandardMaterial({ color: 0x8f241c, roughness: 0.85 });
+    const tileRoof = new THREE.MeshStandardMaterial({ color: 0x9e3b2e, roughness: 0.75 });
+    const darkWood = new THREE.MeshStandardMaterial({ color: 0x261814 });
+    // 좌우 붉은 벽체 (가운데 폭 2.8m 통로로 직접 걸어서 통과!)
+    [-2.4, 2.4].forEach(x => {
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(2.0, 3.9, 1.05), redWall); wall.position.set(x, 1.95, 0); wall.castShadow = true; g.add(wall);
+      // 전통 격자 창문
+      const win = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.5, 1.12), darkWood); win.position.set(x, 2.1, 0); g.add(win);
+      const lattice = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.35, 1.15), new THREE.MeshStandardMaterial({ color: 0xb88652, wireframe: true })); lattice.position.set(x, 2.1, 0); g.add(lattice);
+    });
+    // 상단 인방 + 「禮門」 현판 (양면!)
+    const lintel = new THREE.Mesh(new THREE.BoxGeometry(6.8, 1.1, 1.05), redWall); lintel.position.set(0, 3.95, 0); g.add(lintel);
+    const pTex = makeSignTex('禮  門', '#211512', '#e0be78', '#523a29', false);
+    [-0.55, 0.55].forEach(pz => {
+      const plaque = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 0.8), new THREE.MeshBasicMaterial({ map: pTex }));
+      if (pz < 0) plaque.rotation.y = Math.PI;
+      plaque.position.set(0, 3.88, pz); g.add(plaque);
+    });
+    // 곡선 전통 기와 지붕 + 양쪽 용 장식(치미)
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.45, 2.4), tileRoof); roof.position.set(0, 4.7, 0); roof.castShadow = true; g.add(roof);
+    const ridge = new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.32, 0.34), new THREE.MeshStandardMaterial({ color: 0x5c5b63 })); ridge.position.set(0, 5.05, 0); g.add(ridge);
+    [-3.7, 3.7].forEach(ex => {
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.32, 1.1, 6), new THREE.MeshStandardMaterial({ color: 0x4c4d54 }));
+      tip.position.set(ex, 5.45, 0); tip.rotation.z = ex < 0 ? 0.55 : -0.55; g.add(tip);
+    });
+    return g;
+  }
+
+  // =================================================
+  // 6. 도시별 월드 빌드 (타이베이 / 타이난 / 가오슝)
+  // =================================================
+  function initThreeCore() {
+    const container = document.getElementById('game-stage');
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 220);
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
+    container.appendChild(renderer.domElement);
+
+    playerGroup = createCustomPlayer();
+    scene.add(playerGroup);
+    worldGroup = new THREE.Group();
+    scene.add(worldGroup);
+
+    setupControls(renderer.domElement);
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+    animate();
+  }
+
+  function clearWorld() {
+    while (worldGroup.children.length > 0) worldGroup.remove(worldGroup.children[0]);
+    interactables = []; movingVehicles = []; specialObjs = {};
+    ferryObj = null; ferryOnCijin = false; ferryRiding = false; nearTarget = null;
+  }
+
+  function buildCityWorld(cityId) {
+    clearWorld();
+    if (cityId === 'taipei') buildTaipei();
+    else if (cityId === 'tainan') buildTainan();
+    else if (cityId === 'kaohsiung') buildKaohsiung();
+    playerGroup.position.copy(playerPos);
+    playerGroup.rotation.y = playerYaw;
+    updateMarkers();
+  }
+
+  // ---------- BUILD 1: 타이베이 ----------
+  function bridgeHeightAt(x) { const t = Math.max(0, Math.min(1, (x - 10) / 12)); return 0.2 + Math.sin(t * Math.PI) * 1.15; }
+
+  function buildTaipei() {
+    scene.fog = new THREE.FogExp2(0x523438, 0.012);
+    worldGroup.add(createSkyDome([[0,'#1e1b2f'],[0.35,'#4b3145'],[0.62,'#a85a4a'],[0.82,'#e39b66'],[1,'#593b34']]));
+    worldGroup.add(new THREE.HemisphereLight(0xffd2a6, 0x3b2a2a, 0.8));
+    const sun = new THREE.DirectionalLight(0xffb57a, 1.25); sun.position.set(16, 26, 14); sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048); sun.shadow.camera.left = -28; sun.shadow.camera.right = 40; sun.shadow.camera.top = 26; sun.shadow.camera.bottom = -26; worldGroup.add(sun);
+
+    playerPos.set(5.3, 0.2, 4.4); playerYaw = -2.4; camYaw = 0.72; camDist = 6.2;
+
+    const road = new THREE.Mesh(new THREE.PlaneGeometry(8.0, 84), new THREE.MeshStandardMaterial({ color: 0x3b3636, roughness: 0.92 }));
+    road.rotation.x = -Math.PI / 2; road.position.set(0.8, 0, -6); road.receiveShadow = true; worldGroup.add(road);
+    for (let z = -34; z < 24; z += 4.2) { const d = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 2.0), new THREE.MeshBasicMaterial({ color: 0xe6b64c })); d.rotation.x = -Math.PI / 2; d.position.set(0.8, 0.015, z); worldGroup.add(d); }
+    [4.4, -7.2].forEach(cz => { for (let x = -2.2; x <= 3.8; x += 0.95) { const st = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 2.5), new THREE.MeshBasicMaterial({ color: 0xe8e2d5 })); st.rotation.x = -Math.PI / 2; st.position.set(x, 0.016, cz); worldGroup.add(st); } });
+
+    const lw = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.2, 80), new THREE.MeshStandardMaterial({ map: makeTileTex('#aa8f7a','#967c68',1,13,true) })); lw.position.set(-5.8, 0.1, -6); lw.receiveShadow = true; worldGroup.add(lw);
+    const rw = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.2, 80), new THREE.MeshStandardMaterial({ map: makeTileTex('#aa8f7a','#967c68',1,13,true) })); rw.position.set(7.2, 0.1, -6); rw.receiveShadow = true; worldGroup.add(rw);
+    [-2.82, 4.42].forEach(cx => { const curb = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.21, 80), new THREE.MeshStandardMaterial({ color: 0xb8352a })); curb.position.set(cx, 0.105, -6); worldGroup.add(curb); });
+
+    [{ z: 6.5, text: '西門町口', bg: '#6e2824', fg: '#f5d487', wall: '#b89f82' }, { z: -0.5, text: '珍珠奶茶', bg: '#9e2b21', fg: '#ffe49e', wall: '#c7b093' }, { z: -7.5, text: '饒河夜市', bg: '#28523d', fg: '#f7e1a0', wall: '#9c6e59' }, { z: -14.5, text: '老牛肉麵', bg: '#b8762e', fg: '#fff3d4', wall: '#a89680' }].forEach((s, i) => {
+      const h = 9.5 + (i % 2) * 2.5, b = new THREE.Mesh(new THREE.BoxGeometry(6, h, 6.8), new THREE.MeshStandardMaterial({ map: makeBuildingTex(s.wall, '#6b4c3b', true) })); b.position.set(-11.4, h / 2, s.z); b.receiveShadow = true; worldGroup.add(b);
+      const sign = new THREE.Mesh(new THREE.BoxGeometry(0.95, 3.3, 0.18), new THREE.MeshStandardMaterial({ map: makeSignTex(s.text, s.bg, s.fg) })); sign.position.set(-7.5, 4.9, s.z - 1.2); sign.castShadow = true; worldGroup.add(sign);
+    });
+    [-7.8, -3.4].forEach(px => { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 4.6, 12), new THREE.MeshStandardMaterial({ color: 0xa8281d })); p.position.set(px, 2.3, -15.2); worldGroup.add(p); });
+    const nmBoard = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.0, 0.25), new THREE.MeshBasicMaterial({ map: makeSignTex('饒河街觀光夜市', '#9e2319', '#ffe082', '#e5b368', false) })); nmBoard.position.set(-5.6, 4.6, -15.2); worldGroup.add(nmBoard);
+
+    // 강물 + 무지개 다리 + 자유광장 + 타이베이 101
+    const water = new THREE.Mesh(new THREE.PlaneGeometry(13.5, 90), new THREE.MeshStandardMaterial({ color: 0x2c4b5e, roughness: 0.22, metalness: 0.45 })); water.rotation.x = -Math.PI / 2; water.position.set(16.0, -0.35, -6); worldGroup.add(water);
+    const brDeck = new THREE.MeshStandardMaterial({ color: 0x7a5c4a }), brRed = new THREE.MeshStandardMaterial({ color: 0xc43629, roughness: 0.45 });
+    for (let i = 0; i < 16; i++) {
+      const x1 = 10 + 0.75 * i, x2 = x1 + 0.75, xm = (x1 + x2) / 2, y1 = bridgeHeightAt(x1), y2 = bridgeHeightAt(x2), ym = (y1 + y2) / 2, sl = Math.atan2(y2 - y1, 0.75), len = Math.hypot(0.75, y2 - y1) + 0.08;
+      const pl = new THREE.Mesh(new THREE.BoxGeometry(len, 0.22, 4.0), brDeck); pl.position.set(xm, ym - 0.11, -6.0); pl.rotation.z = sl; pl.receiveShadow = true; worldGroup.add(pl);
+      [-1.85, 1.85].forEach(dz => { const rl = new THREE.Mesh(new THREE.BoxGeometry(len, 0.1, 0.1), brRed); rl.position.set(xm, ym + 0.95, -6 + dz); rl.rotation.z = sl; worldGroup.add(rl); });
+    }
+    [-1.9, 1.9].forEach(dz => { const arch = new THREE.Mesh(new THREE.TorusGeometry(6.1, 0.22, 12, 32, Math.PI), brRed); arch.position.set(16, 0.2, -6 + dz); worldGroup.add(arch); });
+
+    const plaza = new THREE.Mesh(new THREE.BoxGeometry(16, 0.2, 24), new THREE.MeshStandardMaterial({ map: makeTileTex('#d6c9b4','#c9ba9f',6,8) })); plaza.position.set(30, 0.1, -6); plaza.receiveShadow = true; worldGroup.add(plaza);
+    // 자유광장 대문
+    const wm = new THREE.MeshStandardMaterial({ color: 0xf2ece1 }), bl = new THREE.MeshStandardMaterial({ color: 0x1d4e89 });
+    [-5.4, -2.2, 2.2, 5.4].forEach(pz => { const col = new THREE.Mesh(new THREE.BoxGeometry(0.85, 6.4, 0.85), wm); col.position.set(29.8, 3.8, -6 + pz); col.castShadow = true; worldGroup.add(col); });
+    const bm = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 12.2), wm); bm.position.set(29.8, 6.4, -6); worldGroup.add(bm);
+    const mr = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.75, 5.8), bl); mr.position.set(29.8, 8.0, -6); worldGroup.add(mr);
+    [-4.1, 4.1].forEach(sz => { const sr = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.6, 3.6), bl); sr.position.set(29.8, 7.1, -6 + sz); worldGroup.add(sr); });
+    const fPt = makeSignTex('自由廣場', '#163d6e', '#ffe08a', '#d9a441', false);
+    [-0.58, 0.58].forEach(px => { const p = new THREE.Mesh(new THREE.PlaneGeometry(3.5, 1.05), new THREE.MeshBasicMaterial({ map: fPt })); p.rotation.y = px < 0 ? -Math.PI / 2 : Math.PI / 2; p.position.set(29.8 + px, 7.05, -6); worldGroup.add(p); });
+
+    // 타이베이 101
+    const tMat = new THREE.MeshStandardMaterial({ color: 0x4b7069 });
+    for (let i = 0; i < 6; i++) { const tier = new THREE.Mesh(new THREE.CylinderGeometry(2.8 - i * 0.14, 2.2 - i * 0.14, 3.6, 4), tMat); tier.rotation.y = Math.PI / 4; tier.position.set(20, 4.5 + i * 3.6, -54); worldGroup.add(tier); }
+    const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.4, 7.5, 10), new THREE.MeshBasicMaterial({ color: 0xf2d492 })); sp.position.set(20, 28.5, -54); worldGroup.add(sp);
+
+    // 밀크티 가게 + 버스 정류장 + 스쿠터 + 홍등
+    const bobaShop = createVendorStall({ signText: '古早味 珍珠奶茶', signBg: '#9e2b21', awningCol: '#b53928', menuTitle: '古早味 · 珍珠奶茶專賣', menuRows: [['珍珠奶茶 (버블티)', 'NT$ 50'], ['黑糖鮮奶 (흑당우유)', 'NT$ 60'], ['四季春茶 (사계춘차)', 'NT$ 35']], npcOpt: { shirt: 0xfaf5eb, pants: 0x333333, hair: 0x221a16, hat: 0x2b2320, glasses: true, apron: 0x2d6a4f }, propType: 'boba' });
+    bobaShop.position.set(-6.4, 0.2, -3.0); worldGroup.add(bobaShop);
+
+    const metal = new THREE.MeshStandardMaterial({ color: 0x3b424c }), glass = new THREE.MeshStandardMaterial({ color: 0xdbeafe, transparent: true, opacity: 0.32 });
+    const bsRoof = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.12, 3.2), metal); bsRoof.position.set(6.7, 2.62, 2.0); worldGroup.add(bsRoof);
+    const bsGlass = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.0, 2.7), glass); bsGlass.position.set(7.2, 1.45, 2.0); worldGroup.add(bsGlass);
+    const bsBench = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.08, 1.9), new THREE.MeshStandardMaterial({ color: 0x9c6644 })); bsBench.position.set(6.85, 0.68, 2.0); worldGroup.add(bsBench);
+    const bsPole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.5, 10), metal); bsPole.position.set(6.4, 1.45, 4.0); worldGroup.add(bsPole);
+    const bsSign = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.65, 0.48), new THREE.MeshBasicMaterial({ map: makeSignTex('公車 307', '#1d4ed8', '#ffffff', '#ffffff', false) })); bsSign.position.set(6.4, 2.35, 4.0); worldGroup.add(bsSign);
+
+    const sc1 = createScooter(0x2a9d8f); sc1.position.set(-3.2, 0.2, 1.2); sc1.rotation.y = 0.25; worldGroup.add(sc1);
+    const sc2 = createScooter(0xe76f51); sc2.position.set(-3.2, 0.2, -6.4); sc2.rotation.y = -0.15; worldGroup.add(sc2);
+    const st1 = createPlasticStool(0xc9352b); st1.position.set(-4.6, 0.2, -0.3); worldGroup.add(st1);
+    for (let z = -12; z <= 4; z += 5.2) for (let x = -4.2; x <= 5.8; x += 2.5) {
+      const l = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), new THREE.MeshBasicMaterial({ color: Math.abs(x) < 2 ? 0xeb7a34 : 0xc93524 })); l.scale.set(1, 1.25, 1); l.position.set(x, 5.95, z); worldGroup.add(l);
+    }
+
+    // 307번 버스
+    const bus = createDetailedTaiwanBus(); bus.mesh.position.set(2.4, 0, -18); worldGroup.add(bus.mesh);
+    movingVehicles.push({ mesh: bus.mesh, wheels: bus.wheels, axis: 'z', speed: 4.6, min: -36, max: 24 });
+
+    // NPC & 부적 & 고양이 3마리
+    const grandma = createNPCMesh({ shirt: 0xa64d5d, pants: 0x3b3536, hair: 0xcbd5e1, glasses: true }); grandma.position.set(5.9, 0.2, 2.0); grandma.rotation.y = -Math.PI / 2; worldGroup.add(grandma);
+    const mG = createFloatingMarker(0xffd166); mG.position.set(5.9, 2.55, 2.0); worldGroup.add(mG);
+    interactables.push({ id: 'grandma', type: 'npc', title: '👵 阿美奶奶 (정류장 할머니)', btn: '💬 할머니와 대화 [E]', pos: new THREE.Vector3(5.9, 0.2, 2.0), radius: 2.7, marker: mG });
+
+    const mA = createFloatingMarker(0xffd166); mA.position.set(-5.7, 3.65, -3.0); worldGroup.add(mA);
+    interactables.push({ id: 'aming', type: 'npc', title: '🧋 阿明老闆 (밀크티 사장님)', btn: '🧋 아밍 사장님께 주문 [E]', pos: new THREE.Vector3(-4.9, 0.2, -3.0), radius: 2.8, marker: mA });
+
+    const xiaojie = createNPCMesh({ shirt: 0x35697a, pants: 0x262930, hair: 0x1c1714, hat: 0xb85c38 }); xiaojie.position.set(-5.4, 0.2, -11.5); xiaojie.rotation.y = Math.PI / 2; worldGroup.add(xiaojie);
+    const mX = createFloatingMarker(0xffd166); mX.position.set(-5.4, 2.55, -11.5); worldGroup.add(mX);
+    interactables.push({ id: 'xiaojie', type: 'npc', title: '🏮 小傑 (야시장 청년)', btn: '💬 샤오제와 대화 [E]', pos: new THREE.Vector3(-5.4, 0.2, -11.5), radius: 2.7, marker: mX });
+
+    const lina = createNPCMesh({ shirt: 0xd9a05b, pants: 0x3a4a58, hair: 0x332018 }); lina.position.set(26.2, 0.2, -1.6); lina.rotation.y = -2.2; worldGroup.add(lina);
+    const mL = createFloatingMarker(0x7dd3fc); mL.position.set(26.2, 2.55, -1.6); worldGroup.add(mL);
+    interactables.push({ id: 'lina', type: 'npc', title: '📷 莉娜 (자유광장 사진가)', btn: '📷 리나와 대화 [E]', pos: new THREE.Vector3(26.2, 0.2, -1.6), radius: 2.7, marker: mL });
+
+    const charm = new THREE.Group();
+    charm.add(new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.36, 0.1), new THREE.MeshStandardMaterial({ color: 0xd62828, emissive: 0x7a1212, emissiveIntensity: 0.6 })));
+    charm.add(new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.02, 8, 18), new THREE.MeshBasicMaterial({ color: 0xffe066 })));
+    charm.position.set(32.5, 1.1, -6.0); worldGroup.add(charm); specialObjs.charm = charm;
+    interactables.push({ id: 'charm', type: 'item', btn: '🧧 반짝이는 평안부적 줍기 [E]', pos: new THREE.Vector3(32.5, 0.2, -6.0), radius: 2.4, marker: null });
+
+    [{ id: 'mango', name: '치즈냥 망고', body: 0xe0913d, patch: 0xf7e1b5, pos: new THREE.Vector3(-4.5, 0.2, 0.6), rot: 0.8 },
+     { id: 'boba', name: '삼색냥 보바', body: 0xf7f2e8, patch: 0xc96a2e, pos: new THREE.Vector3(16.0, bridgeHeightAt(16.0), -4.55), rot: -2.6 },
+     { id: 'c101', name: '턱시도냥 101', body: 0x222326, patch: 0xf5f5f5, pos: new THREE.Vector3(28.5, 0.2, -10.4), rot: 0.4 }
+    ].forEach(cfg => {
+      const cat = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ color: cfg.body }), pm = new THREE.MeshStandardMaterial({ color: cfg.patch });
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), mat); b.scale.set(0.85, 0.8, 1.3); b.position.y = 0.2; cat.add(b);
+      const h = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), mat); h.position.set(0, 0.34, 0.22); cat.add(h);
+      const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.03, 0.36, 8), pm); tail.position.set(0, 0.34, -0.26); tail.rotation.x = -0.6; cat.add(tail);
+      cat.userData.tail = tail; cat.position.copy(cfg.pos); cat.rotation.y = cfg.rot; worldGroup.add(cat);
+      const m = createFloatingMarker(0xff8fab); m.position.set(cfg.pos.x, cfg.pos.y + 1.15, cfg.pos.z); worldGroup.add(m);
+      interactables.push({ id: cfg.id, type: 'col', colKind: 'cat', label: cfg.name, btn: `🐈 ${cfg.name} 쓰다듬기 [E]`, pos: cfg.pos, radius: 2.3, marker: m, mesh: cat });
+    });
+  }
+
+  // ---------- BUILD 2: 타이난 (기차역 · 푸중제 우육탕 · 사진 속 禮門 & 공자묘) ----------
+  function buildTainan() {
+    scene.fog = new THREE.FogExp2(0xe6ccb2, 0.0085);
+    worldGroup.add(createSkyDome([[0,'#4e89ae'],[0.42,'#8ecae6'],[0.74,'#f6d5a8'],[1,'#e6b88a']]));
+    worldGroup.add(new THREE.HemisphereLight(0xfff5e4, 0x70563c, 0.92));
+    const sun = new THREE.DirectionalLight(0xffe1a8, 1.3); sun.position.set(18, 28, 12); sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048); sun.shadow.camera.left = -24; sun.shadow.camera.right = 24; sun.shadow.camera.top = 24; sun.shadow.camera.bottom = -28; worldGroup.add(sun);
+
+    playerPos.set(0, 0.2, 11.4); playerYaw = Math.PI; camYaw = 0; camDist = 6.4;
+
+    // 1) 남쪽 기차역 광장 & 푸중제 붉은 벽돌 거리
+    const street = new THREE.Mesh(new THREE.BoxGeometry(16, 0.2, 22), new THREE.MeshStandardMaterial({ map: makeTileTex('#b87d62','#a86f56',6,8), roughness: 0.9 }));
+    street.position.set(0, 0.1, 5.2); street.receiveShadow = true; worldGroup.add(street);
+
+    // 타이난 기차역 (臺南車站) 건물 & 철도 선로 + 지나가는 대만 철도 기차!
+    const stFacade = new THREE.Mesh(new THREE.BoxGeometry(16, 6.2, 3.2), new THREE.MeshStandardMaterial({ color: 0xe8dec8, roughness: 0.75 }));
+    stFacade.position.set(0, 3.1, 16.4); stFacade.castShadow = true; worldGroup.add(stFacade);
+    const stRoof = new THREE.Mesh(new THREE.BoxGeometry(16.8, 0.6, 3.8), new THREE.MeshStandardMaterial({ color: 0x3b5c4f })); stRoof.position.set(0, 6.4, 16.4); worldGroup.add(stRoof);
+    const stPlaque = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 1.1), new THREE.MeshBasicMaterial({ map: makeSignTex('臺 南 車 站', '#1e3a5f', '#ffe8a3', '#d4a359', false) }));
+    stPlaque.rotation.y = Math.PI; stPlaque.position.set(0, 5.1, 14.78); worldGroup.add(stPlaque);
+    // 시계
+    const clockFace = new THREE.Mesh(new THREE.CircleGeometry(0.62, 20), new THREE.MeshBasicMaterial({ color: 0xfff8e7 })); clockFace.rotation.y = Math.PI; clockFace.position.set(0, 3.4, 14.78); worldGroup.add(clockFace);
+
+    // 선로 & 지나가는 대만 철도 열차 (臺鐵)
+    const railBed = new THREE.Mesh(new THREE.BoxGeometry(70, 0.12, 3.2), new THREE.MeshStandardMaterial({ color: 0x5c5550 })); railBed.position.set(0, 0.06, 19.6); worldGroup.add(railBed);
+    const traTrain = createRailVehicle(0xdbe2e8, 0x2563eb, '臺鐵 臺南', 3);
+    traTrain.rotation.y = Math.PI / 2; traTrain.position.set(-22, 0.12, 19.6); worldGroup.add(traTrain);
+    movingVehicles.push({ mesh: traTrain, axis: 'x', speed: 6.2, min: -38, max: 38 });
+
+    // 양쪽 타이난 옛 벽돌 상가 건물들
+    [-9.5, 9.5].forEach((bx, sideIdx) => {
+      for (let z = -2; z <= 9; z += 5.5) {
+        const b = new THREE.Mesh(new THREE.BoxGeometry(4.5, 6.5, 5.2), new THREE.MeshStandardMaterial({ map: makeBuildingTex(sideIdx === 0 ? '#b0644c' : '#c79a73', '#6e3727', false) }));
+        b.position.set(bx, 3.25, z); b.castShadow = true; worldGroup.add(b);
+      }
+    });
+    const fzSign = new THREE.Mesh(new THREE.BoxGeometry(0.8, 2.8, 0.18), new THREE.MeshStandardMaterial({ map: makeSignTex('府中老街', '#7a251c', '#ffe49e') })); fzSign.position.set(6.8, 4.0, 2.0); worldGroup.add(fzSign);
+
+    // 우육탕 노포 가게 (阿伯 牛肉湯)
+    const soupStall = createVendorStall({ signText: '臺南 溫體牛肉湯', signBg: '#8c281c', awningCol: '#9e3223', menuTitle: '臺南古早味 · 牛肉湯', menuRows: [['溫體牛肉湯 (우육탕)', 'NT$ 100'], ['肉燥飯 (루러우판)', 'NT$ 25'], ['古早豆花 (도우화)', 'NT$ 40']], npcOpt: { shirt: 0xf4efe4, pants: 0x3b3530, hair: 0x3a322d, apron: 0x8f2d21 }, propType: 'soup' });
+    soupStall.position.set(-5.6, 0.2, 1.5); worldGroup.add(soupStall);
+    const stA = createPlasticStool(0xc9352b); stA.position.set(-3.9, 0.2, 3.6); worldGroup.add(stA);
+    const scT = createScooter(0x2a9d8f); scT.position.set(5.6, 0.2, 5.5); scT.rotation.y = -0.3; worldGroup.add(scT);
+
+    // 2) 북쪽 타이난 공자묘 (臺南孔子廟): 잔디밭 + 붉은 벽돌 길 + 사진 속 바로 그 禮門!
+    const lawn = new THREE.Mesh(new THREE.BoxGeometry(28, 0.2, 24), new THREE.MeshStandardMaterial({ color: 0x528246, roughness: 0.95 }));
+    lawn.position.set(0, 0.1, -16.8); lawn.receiveShadow = true; worldGroup.add(lawn);
+    // 사진처럼 잔디밭 한가운데를 가로지르는 붉은 벽돌 산책로!
+    const brickPath = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.22, 20), new THREE.MeshStandardMaterial({ map: makeTileTex('#b56c4c','#9e593d',2,10), roughness: 0.9 }));
+    brickPath.position.set(0, 0.11, -13.5); brickPath.receiveShadow = true; worldGroup.add(brickPath);
+
+    // 공자묘 담장 & 사진 속 붉은 대문 「禮門」!
+    const liMen = createTainanLiMenGate(); liMen.position.set(0, 0.2, -5.6); worldGroup.add(liMen);
+    [-9.5, 9.5].forEach(wx => { const fence = new THREE.Mesh(new THREE.BoxGeometry(11.6, 2.4, 0.6), new THREE.MeshStandardMaterial({ color: 0x8f241c })); fence.position.set(wx, 1.4, -5.6); worldGroup.add(fence); });
+
+    // 대성전 (大成殿)
+    const hall = new THREE.Mesh(new THREE.BoxGeometry(13.5, 5.2, 6.0), new THREE.MeshStandardMaterial({ color: 0x8c231a })); hall.position.set(0, 2.8, -23.5); hall.castShadow = true; worldGroup.add(hall);
+    const hRoof = new THREE.Mesh(new THREE.BoxGeometry(15.2, 1.2, 7.6), new THREE.MeshStandardMaterial({ color: 0xa63c2b })); hRoof.position.set(0, 5.9, -23.5); hRoof.castShadow = true; worldGroup.add(hRoof);
+    const hPlaque = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.95), new THREE.MeshBasicMaterial({ map: makeSignTex('全臺首學 · 大成殿', '#241712', '#ffe082', '#d4a359', false) })); hPlaque.position.set(0, 4.4, -20.45); worldGroup.add(hPlaque);
+
+    // 오래된 반얀나무 & 소원나무 (祈福樹)
+    [[7.5, -10.5], [8.5, -17.5], [-8.5, -18.5]].forEach(([tx, tz]) => {
+      const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.48, 3.0, 10), new THREE.MeshStandardMaterial({ color: 0x5c3d2e })); tr.position.set(tx, 1.7, tz); tr.castShadow = true; worldGroup.add(tr);
+      const lv = new THREE.Mesh(new THREE.SphereGeometry(2.1, 14, 12), new THREE.MeshStandardMaterial({ color: 0x3b6e3c })); lv.position.set(tx, 4.0, tz); lv.castShadow = true; worldGroup.add(lv);
+    });
+    // 소원나무 (祈福樹)
+    const wishTree = new THREE.Group();
+    const wtTr = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.5, 3.2, 10), new THREE.MeshStandardMaterial({ color: 0x593a2b })); wtTr.position.y = 1.6; wishTree.add(wtTr);
+    const wtLv = new THREE.Mesh(new THREE.SphereGeometry(2.2, 14, 12), new THREE.MeshStandardMaterial({ color: 0x427a43 })); wtLv.position.y = 4.0; wishTree.add(wtLv);
+    // 기존 소원 패 몇 개 + 내가 걸 빨간 빛나는 소원 패!
+    [[-1.1, 2.3, 0.6], [1.0, 2.4, 0.7], [0.2, 2.5, 1.1]].forEach(([px, py, pz]) => {
+      const card = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.34, 0.04), new THREE.MeshStandardMaterial({ color: 0xd93829 })); card.position.set(px, py, pz); wishTree.add(card);
+    });
+    const myWish = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.46, 0.06), new THREE.MeshStandardMaterial({ color: 0xff3b30, emissive: 0xb52418, emissiveIntensity: 0.7 }));
+    myWish.position.set(0.65, 2.15, 0.95); myWish.visible = false; wishTree.add(myWish);
+    specialObjs.wishPlaque = myWish;
+    wishTree.position.set(-5.8, 0.2, -13.0); worldGroup.add(wishTree);
+
+    // NPC 3명 + 소원나무 인터랙션 + 고도 스탬프 3곳
+    const master = createNPCMesh({ shirt: 0x1e3a5f, pants: 0x1e293b, hair: 0x262626, hat: 0x1e3a5f }); master.position.set(2.5, 0.2, 12.2); master.rotation.y = -2.4; worldGroup.add(master);
+    const mM = createFloatingMarker(0xffd166); mM.position.set(2.5, 2.55, 12.2); worldGroup.add(mM);
+    interactables.push({ id: 'stationMaster', type: 'npc', title: '🚆 臺南站長 (타이난 역장 아저씨)', btn: '💬 역장님과 대화 [E]', pos: new THREE.Vector3(2.5, 0.2, 12.2), radius: 2.7, marker: mM });
+
+    const mS = createFloatingMarker(0xffd166); mS.position.set(-4.8, 3.65, 1.5); worldGroup.add(mS);
+    interactables.push({ id: 'soupUncle', type: 'npc', title: '🍜 阿伯 (우육탕 노포 아저씨)', btn: '🍜 우육탕 주문하기 [E]', pos: new THREE.Vector3(-4.1, 0.2, 1.5), radius: 2.8, marker: mS });
+
+    const elder = createNPCMesh({ shirt: 0x9c8266, pants: 0x3b332d, hair: 0xe2e8f0, glasses: true }); elder.position.set(-2.6, 0.2, -11.5); elder.rotation.y = 0.6; worldGroup.add(elder);
+    const mE = createFloatingMarker(0xffd166); mE.position.set(-2.6, 2.55, -11.5); worldGroup.add(mE);
+    interactables.push({ id: 'templeElder', type: 'npc', title: '👴 陳爺爺 (공자묘 어르신)', btn: '💬 할아버지와 대화 [E]', pos: new THREE.Vector3(-2.6, 0.2, -11.5), radius: 2.7, marker: mE });
+
+    const mW = createFloatingMarker(0xff6b6b); mW.position.set(-5.2, 2.8, -12.0); worldGroup.add(mW);
+    interactables.push({ id: 'wishTree', type: 'wish', btn: '🏮 소원나무에 平安健康 패 걸기 [E]', pos: new THREE.Vector3(-4.8, 0.2, -12.2), radius: 2.7, marker: mW });
+
+    // 고도 스탬프 3곳 (기차역 · 禮門 · 대성전)
+    [{ id: 'st_station', name: '타이난 기차역(臺南車站)', pos: new THREE.Vector3(-3.6, 0.2, 11.8) },
+     { id: 'st_limen', name: '붉은 대문 禮門(예문)', pos: new THREE.Vector3(2.1, 0.2, -4.3) },
+     { id: 'st_hall', name: '공자묘 대성전(大成殿)', pos: new THREE.Vector3(3.4, 0.2, -17.5) }
+    ].forEach(st => {
+      const ped = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.95, 0.58), new THREE.MeshStandardMaterial({ color: 0x8f241c })); ped.position.set(st.pos.x, 0.68, st.pos.z); ped.castShadow = true; worldGroup.add(ped);
+      const top = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.12, 0.45), new THREE.MeshStandardMaterial({ color: 0xe6be78 })); top.position.set(st.pos.x, 1.2, st.pos.z); worldGroup.add(top);
+      const m = createFloatingMarker(0xff8fab); m.position.set(st.pos.x, 1.85, st.pos.z); worldGroup.add(m);
+      interactables.push({ id: st.id, type: 'col', colKind: 'stamp', label: st.name, btn: `💮 ${st.name} 스탬프 찍기 [E]`, pos: st.pos, radius: 2.4, marker: m });
+    });
+  }
+
+  // ---------- BUILD 3: 가오슝 (보얼특구 트램 · 페리 타고 치진섬 건너기 · 무지개교회 & 등대) ----------
+  function buildKaohsiung() {
+    scene.fog = new THREE.FogExp2(0x9ed6eb, 0.007);
+    worldGroup.add(createSkyDome([[0,'#1d70a2'],[0.45,'#56b4d3'],[0.78,'#bce7f2'],[1,'#e2f3f5']]));
+    worldGroup.add(new THREE.HemisphereLight(0xf0fbff, 0x3b6e7a, 0.95));
+    const sun = new THREE.DirectionalLight(0xfff4d4, 1.35); sun.position.set(22, 32, 16); sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048); sun.shadow.camera.left = -20; sun.shadow.camera.right = 46; sun.shadow.camera.top = 24; sun.shadow.camera.bottom = -24; worldGroup.add(sun);
+
+    playerPos.set(-1.5, 0.2, 5.2); playerYaw = Math.PI / 2; camYaw = -1.1; camDist = 6.6;
+    ferryOnCijin = false; ferryRiding = false;
+
+    // 1) 서쪽 본토: 보얼예술특구 & 구산 선착장
+    const pierGround = new THREE.Mesh(new THREE.BoxGeometry(19, 0.2, 30), new THREE.MeshStandardMaterial({ map: makeTileTex('#d4c8b4','#c4b7a1',7,10), roughness: 0.88 }));
+    pierGround.position.set(0, 0.1, -1); pierGround.receiveShadow = true; worldGroup.add(pierGround);
+
+    // 보얼예술특구 빨간 벽돌 창고들
+    [-7, 1, 9].forEach((wz, idx) => {
+      const wh = new THREE.Mesh(new THREE.BoxGeometry(4.5, 4.8, 6.6), new THREE.MeshStandardMaterial({ map: makeBuildingTex('#9c4433', '#522219', false) }));
+      wh.position.set(-11.4, 2.4, wz); wh.castShadow = true; worldGroup.add(wh);
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.5, 6.8), new THREE.MeshStandardMaterial({ color: 0x3b3536 })); roof.position.set(-11.4, 5.05, wz); worldGroup.add(roof);
+      if (idx === 1) {
+        const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.0), new THREE.MeshBasicMaterial({ map: makeSignTex('駁二藝術特區', '#212529', '#ffe066', '#f4a261', false) }));
+        sign.rotation.y = Math.PI / 2; sign.position.set(-9.12, 3.6, wz); worldGroup.add(sign);
+      }
+    });
+    // 가오슝 경전철 트램 선로 & 초록-화이트 트램 주행!
+    const tramTrack = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.08, 60), new THREE.MeshStandardMaterial({ color: 0x5c8a58 })); tramTrack.position.set(-6.6, 0.21, -2); worldGroup.add(tramTrack);
+    const tram = createRailVehicle(0xf8fafc, 0x10b981, '高雄輕軌', 2); tram.position.set(-6.6, 0.25, -18); worldGroup.add(tram);
+    movingVehicles.push({ mesh: tram, axis: 'z', speed: 4.8, min: -30, max: 24 });
+
+    // 멀리 보이는 가오슝 85빌딩!
+    const b85Mat = new THREE.MeshStandardMaterial({ color: 0x4b778d, roughness: 0.5 });
+    [-2.4, 2.4].forEach(ox => { const leg = new THREE.Mesh(new THREE.BoxGeometry(2.4, 15, 2.8), b85Mat); leg.position.set(-15 + ox, 7.5, -52); worldGroup.add(leg); });
+    const top85 = new THREE.Mesh(new THREE.BoxGeometry(7.6, 13, 3.0), b85Mat); top85.position.set(-15, 21, -52); worldGroup.add(top85);
+    const sp85 = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.5, 6, 8), new THREE.MeshBasicMaterial({ color: 0xe2e8f0 })); sp85.position.set(-15, 30.5, -52); worldGroup.add(sp85);
+
+    // 구산 선착장 매표소 (鼓山輪渡站) & 나무 부두
+    const booth = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.7, 3.0), new THREE.MeshStandardMaterial({ color: 0x1d6f96 })); booth.position.set(5.4, 1.55, 4.4); booth.castShadow = true; worldGroup.add(booth);
+    const bSign = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 0.7), new THREE.MeshBasicMaterial({ map: makeSignTex('鼓山輪渡站 · 售票', '#0f3d54', '#ffe066', '#ffffff', false) }));
+    bSign.rotation.y = -Math.PI / 2; bSign.position.set(4.18, 2.45, 4.4); worldGroup.add(bSign);
+    const westDock = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.3, 4.4), new THREE.MeshStandardMaterial({ color: 0x7c583c })); westDock.position.set(8.6, 0.15, 0); worldGroup.add(westDock);
+
+    // 2) 에메랄드빛 가오슝 항구 바다!
+    const sea = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), new THREE.MeshStandardMaterial({ color: 0x1c8eb3, roughness: 0.18, metalness: 0.35 }));
+    sea.rotation.x = -Math.PI / 2; sea.position.set(22, -0.35, -4); worldGroup.add(sea);
+
+    // ⭐ 실제로 탈 수 있는 치진섬 페리 (旗鼓輪)!
+    ferryObj = createKaohsiungFerry();
+    ferryObj.position.set(12.8, -0.1, 0);
+    worldGroup.add(ferryObj);
+
+    // 3) 동쪽 치진섬 (旗津島): 모래 해변 + 야자수 + 무지개 교회 + 하얀 치진 등대 + 오징어구이 노점!
+    const eastDock = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.3, 4.4), new THREE.MeshStandardMaterial({ color: 0x7c583c })); eastDock.position.set(26.6, 0.15, 0); worldGroup.add(eastDock);
+    const cijinGround = new THREE.Mesh(new THREE.BoxGeometry(18, 0.22, 30), new THREE.MeshStandardMaterial({ color: 0xe6cfa1, roughness: 0.95 }));
+    cijinGround.position.set(36.0, 0.1, -1.0); cijinGround.receiveShadow = true; worldGroup.add(cijinGround);
+
+    // 야자수 5그루
+    [[29, 7], [34, 10], [40, 8], [31, -12], [41, -7]].forEach(([px, pz]) => { const pt = createPalmTree(); pt.position.set(px, 0.2, pz); worldGroup.add(pt); });
+    // 해변 서핑보드 2개 & 파라솔
+    const sb1 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.75, 0.08), new THREE.MeshStandardMaterial({ color: 0xff6b6b })); sb1.position.set(36.2, 1.0, 6.2); sb1.rotation.z = 0.18; worldGroup.add(sb1);
+    const sb2 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.75, 0.08), new THREE.MeshStandardMaterial({ color: 0x4cc9f0 })); sb2.position.set(36.8, 1.0, 6.6); sb2.rotation.z = -0.15; worldGroup.add(sb2);
+
+    // 치진 무지개 교회 (彩虹教堂) - 화려한 알록달록 아치!
+    const rcColors = [0xef4444, 0xf97316, 0xfacc15, 0x22c55e, 0x3b82f6, 0xa855f7];
+    rcColors.forEach((col, i) => {
+      const mat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.4 });
+      const pL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 3.2, 0.24), mat); pL.position.set(37.5 + i * 0.65, 1.8, -12.6); worldGroup.add(pL);
+      const pR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 3.2, 0.24), mat); pR.position.set(37.5 + i * 0.65, 1.8, -9.4); worldGroup.add(pR);
+      const top = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.26, 3.45), mat); top.position.set(37.5 + i * 0.65, 3.45, -11.0); worldGroup.add(top);
+    });
+
+    // 하얀 치진 등대 (旗津燈塔)
+    const lhMound = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 3.4, 0.7, 16), new THREE.MeshStandardMaterial({ color: 0x5c8a58 })); lhMound.position.set(41.5, 0.55, -1.5); worldGroup.add(lhMound);
+    const lhTower = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.15, 5.4, 8), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 })); lhTower.position.set(41.5, 3.6, -1.5); lhTower.castShadow = true; worldGroup.add(lhTower);
+    const lhGlass = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 0.85, 12), new THREE.MeshBasicMaterial({ color: 0xffe49e })); lhGlass.position.set(41.5, 6.7, -1.5); worldGroup.add(lhGlass);
+    const lhDome = new THREE.Mesh(new THREE.ConeGeometry(0.95, 0.9, 8), new THREE.MeshStandardMaterial({ color: 0x1e293b })); lhDome.position.set(41.5, 7.55, -1.5); worldGroup.add(lhDome);
+
+    // 치진 오징어구이 노점 (阿珠 烤魷魚)
+    const squidStall = createVendorStall({ signText: '旗津 現烤大魷魚', signBg: '#b83525', awningCol: '#d9534f', menuTitle: '旗津海產 · 現烤魷魚', menuRows: [['炭烤大魷魚 (오징어구이)', 'NT$ 80'], ['芒果雪花冰 (망고빙수)', 'NT$ 90'], ['冬瓜檸檬 (동과레몬차)', 'NT$ 40']], npcOpt: { shirt: 0xf59e0b, pants: 0x334155, hair: 0x2b1d18, apron: 0x9e2b21 }, propType: 'squid' });
+    squidStall.position.set(30.5, 0.22, -6.5); worldGroup.add(squidStall);
+
+    // NPC 3명 + 페리 승선 포인트 2곳(구산↔치진) + 치진 포토스팟 3곳
+    const fAuntie = createNPCMesh({ shirt: 0x2a9d8f, pants: 0x1e293b, hair: 0x291e1a }); fAuntie.position.set(3.4, 0.2, 4.4); fAuntie.rotation.y = -Math.PI / 2; worldGroup.add(fAuntie);
+    const mFA = createFloatingMarker(0xffd166); mFA.position.set(3.4, 2.55, 4.4); worldGroup.add(mFA);
+    interactables.push({ id: 'ferryAuntie', type: 'npc', title: '🎫 美玲阿姨 (선착장 매표소 아주머니)', btn: '🎫 매표소 아주머니와 대화 [E]', pos: new THREE.Vector3(3.4, 0.2, 4.4), radius: 2.7, marker: mFA });
+
+    const mWestDock = createFloatingMarker(0x38bdf8); mWestDock.position.set(8.8, 1.9, 0); worldGroup.add(mWestDock);
+    interactables.push({ id: 'board_to_cijin', type: 'ferry', dir: 1, btn: '⛴️ 페리 타고 치진섬 건너기 [E]', pos: new THREE.Vector3(8.6, 0.2, 0), radius: 2.6, marker: mWestDock });
+
+    const mEastDock = createFloatingMarker(0x38bdf8); mEastDock.position.set(26.6, 1.9, 0); worldGroup.add(mEastDock);
+    interactables.push({ id: 'board_to_gushan', type: 'ferry', dir: -1, btn: '⛴️ 페리 타고 구산 항구로 돌아가기 [E]', pos: new THREE.Vector3(26.6, 0.2, 0), radius: 2.6, marker: mEastDock });
+
+    const mSq = createFloatingMarker(0xffd166); mSq.position.set(31.2, 3.65, -6.5); worldGroup.add(mSq);
+    interactables.push({ id: 'squidAuntie', type: 'npc', title: '🦑 阿珠阿姨 (오징어구이 아주머니)', btn: '🦑 오징어구이 주문하기 [E]', pos: new THREE.Vector3(32.0, 0.22, -6.5), radius: 2.8, marker: mSq });
+
+    const surfer = createNPCMesh({ shirt: 0x0ea5e9, pants: 0xf4a261, hair: 0x261d17 }); surfer.position.set(34.6, 0.22, 5.4); surfer.rotation.y = -2.0; worldGroup.add(surfer);
+    const mSf = createFloatingMarker(0xffd166); mSf.position.set(34.6, 2.55, 5.4); worldGroup.add(mSf);
+    interactables.push({ id: 'surfer', type: 'npc', title: '🏄 阿海 (치진 해변 청년)', btn: '💬 아하이와 대화 [E]', pos: new THREE.Vector3(34.6, 0.22, 5.4), radius: 2.7, marker: mSf });
+
+    // 치진섬 3대 포토스팟!
+    [{ id: 'ph_rainbow', name: '치진 무지개 교회(彩虹教堂)', pos: new THREE.Vector3(37.5, 0.22, -11.0) },
+     { id: 'ph_beach', name: '치진 야자수 해변(旗津海灘)', pos: new THREE.Vector3(38.8, 0.22, 7.6) },
+     { id: 'ph_light', name: '하얀 치진 등대(旗津燈塔)', pos: new THREE.Vector3(38.4, 0.22, -1.5) }
+    ].forEach(ph => {
+      const ring = new THREE.Mesh(new THREE.RingGeometry(0.65, 0.85, 24), new THREE.MeshBasicMaterial({ color: 0xffe066, side: THREE.DoubleSide }));
+      ring.rotation.x = -Math.PI / 2; ring.position.set(ph.pos.x, 0.25, ph.pos.z); worldGroup.add(ring);
+      const m = createFloatingMarker(0xff8fab); m.position.set(ph.pos.x, 1.85, ph.pos.z); worldGroup.add(m);
+      interactables.push({ id: ph.id, type: 'col', colKind: 'photo', label: ph.name, btn: `📸 ${ph.name} 기념 촬영 [E]`, pos: ph.pos, radius: 2.5, marker: m });
+    });
+  }
+
+  function updateMarkers() {
+    if (!currentCity) return;
+    const p = C();
+    interactables.forEach(it => {
+      if (!it.marker) return;
+      if (it.type === 'col') it.marker.visible = !p.cols.has(it.id);
+      else if (it.id === 'grandma' || it.id === 'stationMaster') it.marker.visible = (p.e1 === 0 || p.e1 === 2);
+      else if (it.id === 'aming' || it.id === 'soupUncle') it.marker.visible = (p.e1 < 2);
+      else if (it.id === 'xiaojie') it.marker.visible = (p.e2 === 0 || (p.hasItem && p.e2 < 3));
+      else if (it.id === 'lina') it.marker.visible = !p.words.has('keai');
+      else if (it.id === 'templeElder') it.marker.visible = (p.e2 === 0);
+      else if (it.id === 'wishTree') it.marker.visible = (p.e2 === 1);
+      else if (it.id === 'ferryAuntie') it.marker.visible = (p.e1 === 0);
+      else if (it.id === 'board_to_cijin') it.marker.visible = (p.e1 >= 1 && !ferryOnCijin);
+      else if (it.id === 'board_to_gushan') it.marker.visible = ferryOnCijin;
+      else if (it.id === 'surfer') it.marker.visible = (p.e2 === 0 || p.e2 === 2);
+      else if (it.id === 'squidAuntie') it.marker.visible = (p.e2 === 1);
+    });
+  }
+
+  // =================================================
+  // 7. 조작, 이동 판정, 상호작용 & 페리 탑승 연출
+  // =================================================
+  function setupControls(dom) {
+    window.addEventListener('keydown', e => {
+      keys[e.code] = true;
+      if ((e.code === 'KeyE' || e.code === 'Space') && currentCity && !inChat && !ferryRiding && nearTarget) triggerInteract();
+      if (e.code === 'Escape') { if (inChat) closeChat(); else closeJournal(); }
+    });
+    window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+    let mouseDrag = false, lastMX = 0;
+    dom.addEventListener('mousedown', e => { mouseDrag = true; lastMX = e.clientX; });
+    window.addEventListener('mouseup', () => { mouseDrag = false; });
+    window.addEventListener('mousemove', e => { if (!mouseDrag || inChat) return; camYaw -= (e.clientX - lastMX) * 0.007; lastMX = e.clientX; });
+    dom.addEventListener('wheel', e => { if (!inChat) camDist = Math.max(3.6, Math.min(11, camDist + e.deltaY * 0.004)); }, { passive: true });
+
+    let camTouchId = null, lastTX = 0;
+    dom.addEventListener('touchstart', e => { if (inChat) return; for (const t of e.changedTouches) if (camTouchId === null) { camTouchId = t.identifier; lastTX = t.clientX; } }, { passive: true });
+    dom.addEventListener('touchmove', e => { if (inChat) return; for (const t of e.changedTouches) if (t.identifier === camTouchId) { camYaw -= (t.clientX - lastTX) * 0.009; lastTX = t.clientX; } }, { passive: true });
+    dom.addEventListener('touchend', e => { for (const t of e.changedTouches) if (t.identifier === camTouchId) camTouchId = null; });
+
+    const joyZone = document.getElementById('joy-zone'), joyKnob = document.getElementById('joy-knob');
+    let joyTouchId = null, joyMouse = false, maxR = 38;
+    function updateJoy(cx, cy) {
+      const r = joyZone.getBoundingClientRect();
+      let dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2), d = Math.hypot(dx, dy);
+      if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; }
+      joyKnob.style.transform = `translate(${dx}px, ${dy}px)`; joyVec.x = dx / maxR; joyVec.y = dy / maxR;
+    }
+    function resetJoy() { joyKnob.style.transform = 'translate(0px, 0px)'; joyVec.x = 0; joyVec.y = 0; }
+    joyZone.addEventListener('touchstart', e => { e.stopPropagation(); const t = e.changedTouches[0]; joyTouchId = t.identifier; updateJoy(t.clientX, t.clientY); }, { passive: true });
+    joyZone.addEventListener('touchmove', e => { e.stopPropagation(); for (const t of e.changedTouches) if (t.identifier === joyTouchId) updateJoy(t.clientX, t.clientY); }, { passive: true });
+    joyZone.addEventListener('touchend', e => { for (const t of e.changedTouches) if (t.identifier === joyTouchId) { joyTouchId = null; resetJoy(); } });
+    joyZone.addEventListener('mousedown', e => { e.stopPropagation(); joyMouse = true; updateJoy(e.clientX, e.clientY); });
+    window.addEventListener('mousemove', e => { if (joyMouse) updateJoy(e.clientX, e.clientY); });
+    window.addEventListener('mouseup', () => { if (joyMouse) { joyMouse = false; resetJoy(); } });
+  }
+
+  function isWalkable(x, z) {
+    if (currentCity === 'taipei') {
+      const inMain = (x >= -7.4 && x <= 9.3 && z >= -14.8 && z <= 12.0);
+      const hitBoba = (x < -4.9 && z > -5.0 && z < -1.0);
+      const hitStop = (x > 6.3 && z > 0.3 && z < 3.7);
+      const inBridge = (x >= 9.0 && x <= 22.4 && z >= -7.7 && z <= -4.3);
+      const inPlaza = (x >= 22.0 && x <= 35.8 && z >= -15.5 && z <= 3.8);
+      return inBridge || inPlaza || (inMain && !hitBoba && !hitStop);
+    }
+    if (currentCity === 'tainan') {
+      const inStreet = (x >= -6.8 && x <= 6.8 && z >= -4.7 && z <= 13.8);
+      const hitSoup = (x < -4.2 && z > -0.5 && z < 3.5);
+      const inArch = (Math.abs(x) <= 1.25 && z >= -6.4 && z <= -4.5);
+      const inTemple = (x >= -11.5 && x <= 11.5 && z >= -19.8 && z <= -6.2);
+      return inArch || inTemple || (inStreet && !hitSoup);
+    }
+    if (currentCity === 'kaohsiung') {
+      const inWest = (x >= -5.2 && x <= 9.6 && z >= -14.2 && z <= 12.5);
+      const hitBooth = (x > 4.0 && x < 7.0 && z > 2.6 && z < 6.2);
+      const inEast = (x >= 25.8 && x <= 43.2 && z >= -14.8 && z <= 12.2);
+      const hitSquid = (x > 29.0 && x < 31.8 && z > -8.5 && z < -4.5);
+      return (inWest && !hitBooth) || (inEast && !hitSquid);
+    }
+    return false;
+  }
+
+  function getGroundY(x, z) {
+    if (currentCity === 'taipei') {
+      if (x >= 10.0 && x <= 22.0) return bridgeHeightAt(x);
+      if (x > -2.75 && x < 4.35) return 0.02;
+      return 0.2;
+    }
+    if (currentCity === 'kaohsiung' && x >= 25.5) return 0.22;
+    return 0.2;
+  }
+
+  function triggerInteract() {
+    if (!nearTarget || inChat || ferryRiding) return;
+    const p = C();
+    if (nearTarget.type === 'npc') {
+      openChat(nearTarget.id, nearTarget.title);
+    } else if (nearTarget.type === 'item' && nearTarget.id === 'charm' && !p.hasItem) {
+      p.hasItem = true; playSfx('good'); speakTW('找到平安符了！', 'me');
+      showToast('🧧 반짝이는 빨간 평안부적(平安符)을 주웠어요! 샤오제에게 돌려줘요!');
+      updateHud();
+    } else if (nearTarget.type === 'wish') {
+      if (p.e2 === 0) { showToast('👴 먼저 옆의 공자묘 진 할아버지께 소원 패를 받아오세요!'); playSfx('close'); return; }
+      if (p.e2 === 1) {
+        p.e2 = 3; learnWord('peace'); playSfx('good'); speakTW('祝大家平安健康！', 'me');
+        showToast('🏮 소원나무에 빨간 平安健康 소원 패를 걸었어요!');
+        updateHud(); checkEndingReady();
+      } else showToast('🏮 이미 소원 패가 바람에 예쁘게 나부끼고 있어요!');
+    } else if (nearTarget.type === 'ferry') {
+      if (p.e1 === 0) { showToast('🎫 먼저 매표소 미링 아주머니께 배표(買票)를 사세요!'); playSfx('close'); return; }
+      // ⭐ 실제 페리 탑승 출발!
+      ferryRiding = true; ferryDir = nearTarget.dir; ferryT = (ferryDir === 1) ? 0 : 1;
+      document.getElementById('action-btn').classList.remove('visible');
+      playSfx('horn');
+      speakTW(ferryDir === 1 ? '坐船出發去旗津島囉！' : '坐船回鼓山囉！', 'me');
+      showToast(ferryDir === 1 ? '⛴️ 부웅~! 페리를 타고 바다 건너 치진섬으로 출발합니다!' : '⛴️ 구산 항구로 돌아가는 페리에 탔어요!');
+    } else if (nearTarget.type === 'col') {
+      const isNew = !p.cols.has(nearTarget.id);
+      p.cols.add(nearTarget.id);
+      if (nearTarget.colKind === 'cat') {
+        playSfx('meow'); learnWord('keai'); speakTW('好可愛！', 'me');
+        showToast(isNew ? `🐈 ${nearTarget.label} 쓰다듬기 완료! "好可愛!" (${p.cols.size}/3)` : `🐈 ${nearTarget.label}: 喵～♪`);
+      } else if (nearTarget.colKind === 'stamp') {
+        triggerCameraFlash(); speakTW('好漂亮！蓋章完成！', 'me');
+        showToast(isNew ? `💮 ${nearTarget.label} 스탬프를 찍었어요! (${p.cols.size}/3)` : `💮 이미 찍은 ${nearTarget.label} 스탬프예요!`);
+      } else if (nearTarget.colKind === 'photo') {
+        triggerCameraFlash(); learnWord('looksea'); learnWord('zsui'); speakTW('這裡看海真水！', 'me');
+        showToast(isNew ? `📸 ${nearTarget.label} 인생샷 완성! "真水(진짜 예쁘다)!" (${p.cols.size}/3)` : `📸 ${nearTarget.label}에서 다시 한 번 찰칵!`);
+      }
+      updateHud(); checkEndingReady();
+    }
+  }
+
+  function updateLocationLabel(x, z) {
+    const zh = document.getElementById('loc-zh'), ko = document.getElementById('loc-ko');
+    if (currentCity === 'taipei') {
+      if (x >= 22) { zh.textContent = '中正紀念堂 · 自由廣場'; ko.textContent = '중정기념당 자유광장'; }
+      else if (x >= 10) { zh.textContent = '台北 · 彩虹橋'; ko.textContent = '노을빛 붉은 무지개 다리'; }
+      else if (x < -2.8 && z < -7.5) { zh.textContent = '饒河街觀光夜市'; ko.textContent = '라오허제 야시장 골목'; }
+      else if (x < -2.8) { zh.textContent = '古早味 · 珍珠奶茶街'; ko.textContent = '야시장 밀크티 거리'; }
+      else { zh.textContent = '台北 · 307 公車站'; ko.textContent = '307번 시내버스 정류장'; }
+    } else if (currentCity === 'tainan') {
+      if (z < -6) { zh.textContent = '臺南孔子廟 · 禮門'; ko.textContent = '타이난 공자묘 & 대성전'; }
+      else if (z < 6.5) { zh.textContent = '臺南 · 府中紅磚街'; ko.textContent = '푸중제 붉은 벽돌 노포 골목'; }
+      else { zh.textContent = '臺南車站廣場'; ko.textContent = '타이난 기차역 광장'; }
+    } else if (currentCity === 'kaohsiung') {
+      if (ferryRiding) { zh.textContent = '高雄港 · 旗鼓渡輪'; ko.textContent = '치진섬 행 페리 항해 중!'; }
+      else if (x >= 25.5) { zh.textContent = '高雄 · 旗津島'; ko.textContent = '치진섬 해변 & 등대'; }
+      else { zh.textContent = '駁二 · 鼓山輪渡站'; ko.textContent = '보얼특구 & 구산 선착장'; }
+    }
+  }
+
+  // =================================================
+  // 8. 메인 루프
+  // =================================================
+  const clock = new THREE.Clock();
+  let walkCycle = 0;
+
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05), t = clock.getElapsedTime();
+    if (!currentCity) return;
+
+    // 1) 이동 탈것들 (타이베이 버스 / 타이난 기차 / 가오슝 트램)
+    movingVehicles.forEach(v => {
+      const step = v.speed * dt;
+      v.mesh.position[v.axis] += step;
+      if (v.mesh.position[v.axis] > v.max) v.mesh.position[v.axis] = v.min;
+      if (v.wheels) v.wheels.forEach(w => { w.rotation.x += step / 0.46; });
+    });
+
+    // 2) 페리 항해 애니메이션 (구산 x=12.8 <-> 치진 x=22.4)
+    if (ferryRiding && ferryObj) {
+      ferryT += ferryDir * dt * 0.34;
+      const done = (ferryDir === 1 && ferryT >= 1) || (ferryDir === -1 && ferryT <= 0);
+      const clamped = Math.max(0, Math.min(1, ferryT));
+      const fx = 12.8 + clamped * 9.6;
+      ferryObj.position.set(fx, -0.1 + Math.sin(t * 4) * 0.06, Math.sin(t * 2.2) * 0.15);
+      // 주인공 갑판 앞쪽에 탑승!
+      playerPos.set(fx + 1.3, 0.92 + Math.sin(t * 4) * 0.06, 0);
+      playerGroup.position.copy(playerPos);
+      playerGroup.rotation.y = ferryDir === 1 ? Math.PI / 2 : -Math.PI / 2;
+
+      camera.position.lerp(new THREE.Vector3(fx, 4.8, 9.6), 0.07);
+      camera.lookAt(fx, 1.5, 0);
+      updateLocationLabel(playerPos.x, playerPos.z);
+
+if (done) {
+        ferryRiding = false;
+        ferryOnCijin = (ferryDir === 1);
+        const landX = ferryOnCijin ? 27.6 : 7.6;
+        playerPos.set(landX, getGroundY(landX, 0), 0);
+        playerGroup.position.copy(playerPos);
+        if (ferryOnCijin && C().e1 < 3) {
+          C().e1 = 3;
+          playSfx('good');
+          showToast('🏝️ 치진섬(旗津島)에 도착했어요! 바다·오징어구이·등대를 즐겨보세요!');
+          updateHud();
+          checkEndingReady();
+        }
+      }
+      renderer.render(scene, camera);
+      return;
+    } else if (ferryObj) {
+      ferryObj.position.y = -0.1 + Math.sin(t * 2.5) * 0.05;
+    }
+
+    // 3) 반짝이는 부적·마커·고양이 꼬리 애니메이션
+    if (specialObjs.charm && specialObjs.charm.visible) {
+      specialObjs.charm.rotation.y = t * 2.2;
+      specialObjs.charm.position.y = 1.15 + Math.sin(t * 3.5) * 0.14;
+    }
+    interactables.forEach((it, idx) => {
+      if (it.marker && it.marker.visible) {
+        it.marker.rotation.y = t * 2 + idx;
+        const baseY = it.type === 'col' ? it.pos.y + 1.55 : (it.id === 'aming' || it.id === 'soupUncle' || it.id === 'squidAuntie') ? 3.65 : (it.type === 'ferry' ? 1.9 : (it.type === 'wish' ? 2.8 : 2.55));
+        it.marker.position.y = baseY + Math.sin(t * 3 + idx) * 0.1;
+      }
+      if (it.mesh && it.mesh.userData.tail) {
+        it.mesh.userData.tail.rotation.z = Math.sin(t * 4 + idx) * 0.35;
+      }
+    });
+
+    // 4) 주인공 이동 & 상호작용 대상 찾기
+    let moving = false;
+    if (!inChat) {
+      let ix = joyVec.x, iz = joyVec.y;
+      if (keys['KeyW'] || keys['ArrowUp']) iz -= 1;
+      if (keys['KeyS'] || keys['ArrowDown']) iz += 1;
+      if (keys['KeyA'] || keys['ArrowLeft']) ix -= 1;
+      if (keys['KeyD'] || keys['ArrowRight']) ix += 1;
+      const len = Math.hypot(ix, iz);
+      if (len > 0.08) {
+        moving = true; ix /= Math.max(1, len); iz /= Math.max(1, len);
+        const sinY = Math.sin(camYaw), cosY = Math.cos(camYaw);
+        const mx = (ix * cosY + iz * sinY) * 5.4 * dt, mz = (-ix * sinY + iz * cosY) * 5.4 * dt;
+        if (isWalkable(playerPos.x + mx, playerPos.z)) playerPos.x += mx;
+        if (isWalkable(playerPos.x, playerPos.z + mz)) playerPos.z += mz;
+        let diff = Math.atan2(mx, mz) - playerYaw;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        playerYaw += diff * 0.18;
+        walkCycle += dt * 11;
+      }
+
+      playerPos.y += (getGroundY(playerPos.x, playerPos.z) - playerPos.y) * 0.25;
+      playerGroup.position.copy(playerPos);
+      playerGroup.rotation.y = playerYaw;
+
+      const holding = getHeldItemType() !== null;
+      if (moving) {
+        const sw = Math.sin(walkCycle) * 0.55;
+        leftLeg.rotation.x = sw; rightLeg.rotation.x = -sw;
+        leftArm.rotation.x = holding ? -0.65 : -sw * 0.65;
+        rightArm.rotation.x = sw * 0.65;
+      } else {
+        leftLeg.rotation.x *= 0.82; rightLeg.rotation.x *= 0.82;
+        leftArm.rotation.x += ((holding ? -0.65 : 0) - leftArm.rotation.x) * 0.15;
+        rightArm.rotation.x *= 0.82;
+      }
+
+      updateLocationLabel(playerPos.x, playerPos.z);
+
+      let best = null, bestDist = Infinity;
+      interactables.forEach(it => {
+        if (it.id === 'charm' && C().hasItem) return;
+        if (it.id === 'board_to_cijin' && ferryOnCijin) return;
+        if (it.id === 'board_to_gushan' && !ferryOnCijin) return;
+        const d = Math.hypot(playerPos.x - it.pos.x, playerPos.z - it.pos.z);
+        if (d < it.radius && d < bestDist) { best = it; bestDist = d; }
+      });
+      nearTarget = best;
+      const btn = document.getElementById('action-btn');
+      if (nearTarget) { btn.textContent = nearTarget.btn; btn.classList.add('visible'); }
+      else btn.classList.remove('visible');
+    }
+
+    // 5) 카메라 추적
+    if (inChat && activeNpcId) {
+      const targetObj = interactables.find(x => x.id === activeNpcId);
+      if (targetObj) {
+        const dx = targetObj.pos.x - playerPos.x, dz = targetObj.pos.z - playerPos.z;
+        playerGroup.rotation.y = Math.atan2(dx, dz);
+        const midX = (playerPos.x + targetObj.pos.x) * 0.5, midZ = (playerPos.z + targetObj.pos.z) * 0.5;
+        const sideAng = Math.atan2(dz, dx) + 1.15;
+        camera.position.lerp(new THREE.Vector3(midX + Math.cos(sideAng) * 4.2, playerPos.y + 2.0, midZ + Math.sin(sideAng) * 4.2), 0.08);
+        camera.lookAt(midX, playerPos.y + 1.45, midZ);
+      }
+    } else {
+      camera.position.lerp(new THREE.Vector3(playerPos.x + Math.sin(camYaw) * camDist, playerPos.y + 2.7 + (camDist - 5) * 0.28, playerPos.z + Math.cos(camYaw) * camDist), 0.12);
+      camera.lookAt(playerPos.x, playerPos.y + 1.45, playerPos.z);
+    }
+
+    renderer.render(scene, camera);
+  }
+</script>
+</body>
+</html>
