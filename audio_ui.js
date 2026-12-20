@@ -1,5 +1,5 @@
 // =================================================
-// audio_ui.js · 음성/환경음 + 점수/성적표/복습 + 무료 Gemini AI 실시간 대만어 자유대화
+// audio_ui.js · 최신 Gemini 모델 자동탐지 + 눈/비/불꽃놀이 마법 + 인물별 대만어 음성
 // =================================================
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
 let audioCtx = null, cachedVoices = [], speechTimer = null, speechSeqId = 0;
@@ -69,6 +69,93 @@ function playSfx(type) {
       o.frequency.setValueAtTime(f, now + idx * 0.11); g.gain.setValueAtTime(0.12, now + idx * 0.11);
       g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.45); o.start(now + idx * 0.11); o.stop(now + idx * 0.11 + 0.45);
     });
+  }
+}
+
+// =================================================
+// ✨ 실시간 날씨 & 불꽃놀이 마법 효과 (눈 / 비 / 불꽃놀이!)
+// =================================================
+let fxCanvas = null, fxCtx = null, fxType = 'none', fxItems = [], fxRaf = null;
+function ensureFxCanvas() {
+  if (fxCanvas) return;
+  fxCanvas = document.createElement('canvas');
+  fxCanvas.id = 'weather-fx-canvas';
+  fxCanvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:22;pointer-events:none;';
+  document.body.appendChild(fxCanvas);
+  fxCtx = fxCanvas.getContext('2d');
+  const resize = () => { fxCanvas.width = window.innerWidth; fxCanvas.height = window.innerHeight; };
+  resize(); window.addEventListener('resize', resize);
+}
+
+function triggerWeatherEffect(type) {
+  if (!type || type === 'none') return;
+  ensureFxCanvas();
+  if (type === 'clear') {
+    fxType = 'none'; fxItems = [];
+    fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+    showToast('☀️ 하늘이 맑게 개었어요!');
+    return;
+  }
+  fxType = type; fxItems = [];
+  const W = fxCanvas.width, H = fxCanvas.height;
+  if (type === 'snow') {
+    showToast('❄️ 우와! 대만 하늘에서 하얀 눈이 내리기 시작했어요!');
+    for (let i = 0; i < 120; i++) fxItems.push({ x: Math.random() * W, y: Math.random() * H, r: 2 + Math.random() * 4, vy: 0.9 + Math.random() * 1.8, vx: (Math.random() - 0.5) * 0.8, ph: Math.random() * 6 });
+  } else if (type === 'rain') {
+    showToast('🌧️ 대만 거리에 촉촉한 비가 내리기 시작했어요!');
+    for (let i = 0; i < 150; i++) fxItems.push({ x: Math.random() * W, y: Math.random() * H, len: 12 + Math.random() * 14, vy: 11 + Math.random() * 6 });
+  } else if (type === 'fireworks') {
+    playSfx('fanfare');
+    showToast('🎆 펑! 펑! 대만 밤하늘에 화려한 불꽃놀이가 터집니다!');
+    spawnFireworkBurst();
+  }
+  if (!fxRaf) runFxLoop();
+}
+
+function spawnFireworkBurst() {
+  if (!fxCanvas) return;
+  const W = fxCanvas.width, H = fxCanvas.height;
+  const cx = W * (0.2 + Math.random() * 0.6), cy = H * (0.14 + Math.random() * 0.34);
+  const cols = ['#ffe066', '#ff6b6b', '#56cfe1', '#f4a261', '#c084fc', '#86efac'];
+  const col = cols[Math.floor(Math.random() * cols.length)];
+  for (let i = 0; i < 36; i++) {
+    const ang = (Math.PI * 2 / 36) * i + Math.random() * 0.15, sp = 1.6 + Math.random() * 3.8;
+    fxItems.push({ x: cx, y: cy, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, alpha: 1, col, r: 2.5 + Math.random() * 2 });
+  }
+}
+
+let fwTimer = 0;
+function runFxLoop() {
+  fxRaf = requestAnimationFrame(runFxLoop);
+  if (!fxCtx || fxType === 'none') return;
+  const W = fxCanvas.width, H = fxCanvas.height;
+  fxCtx.clearRect(0, 0, W, H);
+  if (fxType === 'snow') {
+    fxCtx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+    fxItems.forEach(s => {
+      s.ph += 0.03; s.y += s.vy; s.x += s.vx + Math.sin(s.ph) * 0.6;
+      if (s.y > H + 10) { s.y = -10; s.x = Math.random() * W; }
+      if (s.x < -10) s.x = W + 10; if (s.x > W + 10) s.x = -10;
+      fxCtx.beginPath(); fxCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2); fxCtx.fill();
+    });
+  } else if (fxType === 'rain') {
+    fxCtx.strokeStyle = 'rgba(195, 232, 255, 0.55)'; fxCtx.lineWidth = 1.6;
+    fxItems.forEach(r => {
+      r.y += r.vy; r.x -= 2.2;
+      if (r.y > H + 20) { r.y = -20; r.x = Math.random() * (W + 100); }
+      fxCtx.beginPath(); fxCtx.moveTo(r.x, r.y); fxCtx.lineTo(r.x - 3, r.y + r.len); fxCtx.stroke();
+    });
+  } else if (fxType === 'fireworks') {
+    fwTimer++;
+    if (fwTimer % 48 === 0) spawnFireworkBurst();
+    for (let i = fxItems.length - 1; i >= 0; i--) {
+      const p = fxItems[i];
+      p.x += p.vx; p.y += p.vy; p.vy += 0.055; p.alpha -= 0.015;
+      if (p.alpha <= 0) { fxItems.splice(i, 1); continue; }
+      fxCtx.globalAlpha = p.alpha; fxCtx.fillStyle = p.col;
+      fxCtx.beginPath(); fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); fxCtx.fill();
+    }
+    fxCtx.globalAlpha = 1;
   }
 }
 
@@ -161,7 +248,7 @@ function refreshTitleStats() {
 }
 
 let toastTimer = null;
-function showToast(msg) { const el = document.getElementById('pop-toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2900); }
+function showToast(msg) { const el = document.getElementById('pop-toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 3200); }
 function floatScore(pts, label = '') { const div = document.createElement('div'); div.className = 'score-pop'; div.textContent = `+${pts}점! ${label}`; document.body.appendChild(div); setTimeout(() => div.remove(), 1300); }
 function triggerCameraFlash() { const fl = document.getElementById('flash-fx'); fl.style.opacity = '0.92'; playSfx('good'); setTimeout(() => fl.style.opacity = '0', 180); }
 
@@ -210,8 +297,12 @@ function checkCityComplete() {
   }
 }
 
+// =================================================
+// 🤖 무료 Gemini API (최신 모델 자동 탐색 + 날씨/불꽃놀이 제어!)
+// =================================================
 const AI_KEY_STORAGE = 'taiwan_gemini_api_key';
 let aiChatMode = false, aiBusy = false, aiHistory = [], activeNpcTitle = '';
+let cachedWorkingModel = null, lastUserMsg = '';
 
 const NPC_BIOS = {
   grandma: '타이베이 307번 버스 정류장의 정 많은 아메이 할머니(阿美奶奶). 버블티와 손주 이야기를 좋아함.',
@@ -249,12 +340,14 @@ function closeAiSettings() { playSfx('close'); document.getElementById('ai-modal
 function saveAiKey() {
   const k = (document.getElementById('ai-key-input').value || '').trim();
   if (!k) { showToast('⚠️ API 키를 입력해 주세요!'); return; }
+  cachedWorkingModel = null;
   try { localStorage.setItem(AI_KEY_STORAGE, k); } catch (e) {}
   playSfx('good'); updateAiKeyStatusUI(); closeAiSettings();
   showToast('🤖 무료 Gemini AI 키 저장 완료! 이제 NPC와 실시간 대만어 자유대화가 가능해요!');
   if (inChat && !aiChatMode) toggleAiChatMode();
 }
 function clearAiKey() {
+  cachedWorkingModel = null;
   try { localStorage.removeItem(AI_KEY_STORAGE); } catch (e) {}
   document.getElementById('ai-key-input').value = '';
   updateAiKeyStatusUI(); showToast('🗑️ API 키를 브라우저에서 삭제했어요.');
@@ -273,7 +366,7 @@ function toggleAiChatMode() {
   choices.style.display = aiChatMode ? 'none' : 'flex';
   aiBar.classList.toggle('active', aiChatMode);
   if (aiChatMode) {
-    renderAiChips(['여기 근처 맛집 추천해 주세요!', '오늘 대만 날씨 어때요?', '대만어 한 마디 더 알려주세요!']);
+    renderAiChips(['하늘에서 눈이 내리게 해주세요!', '불꽃놀이 보여주세요!', '여기 근처 맛집 추천해 주세요!']);
     document.getElementById('ai-input').focus();
   }
 }
@@ -281,14 +374,37 @@ function renderAiChips(list) {
   const wrap = document.getElementById('ai-suggest-wrap'); wrap.innerHTML = '';
   list.forEach(txt => {
     const b = document.createElement('button'); b.className = 'ai-chip'; b.textContent = txt;
-    b.onclick = () => sendAiMessage(txt);
+    b.onclick = () => {
+      if (txt === 'API 키 확인하기') openAiSettings();
+      else if (txt === '다시 시도하기' && lastUserMsg) sendAiMessage(lastUserMsg);
+      else sendAiMessage(txt);
+    };
     wrap.appendChild(b);
   });
 }
 
+// 내 API 키에서 현재 실제로 사용 가능한 최신 Gemini Flash 모델 자동 탐색!
+async function discoverGeminiModels(apiKey) {
+  if (cachedWorkingModel) return [cachedWorkingModel];
+  const fallback = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest'];
+  try {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+    if (r.ok) {
+      const j = await r.json();
+      const live = (j.models || [])
+        .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+        .map(m => m.name.replace(/^models\//, ''))
+        .filter(n => /flash/i.test(n) && !/(2\.0|1\.5|1\.0|image|audio|tts|vision|embedding|live|robotics)/i.test(n));
+      const ordered = [...new Set([...fallback.filter(f => live.includes(f)), ...live])];
+      if (ordered.length) return ordered.slice(0, 5);
+    }
+  } catch (e) {}
+  return fallback;
+}
+
 async function callGeminiAPI(apiKey, promptText) {
-  const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
-  let lastErr = null;
+  const models = await discoverGeminiModels(apiKey);
+  let lastErr = '';
   for (const model of models) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
     const res = await fetch(url, {
@@ -300,14 +416,16 @@ async function callGeminiAPI(apiKey, promptText) {
       })
     });
     if (res.ok) {
+      cachedWorkingModel = model;
       const data = await res.json();
       const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
       const clean = raw.replace(/```json|```/gi, '').trim();
-      return JSON.parse(clean);
+      const match = clean.match(/\{[\s\S]*\}/);
+      return JSON.parse(match ? match[0] : clean);
     }
     const errData = await res.json().catch(() => ({}));
     lastErr = errData?.error?.message || `HTTP ${res.status}`;
-    if (res.status === 400 || res.status === 401 || res.status === 403) break;
+    if (res.status === 401 || res.status === 403) break; // 키가 틀린 경우 즉시 중단
   }
   throw new Error(lastErr || 'API 호출 실패');
 }
@@ -319,6 +437,7 @@ async function sendAiMessage(overrideText = null) {
   const inp = document.getElementById('ai-input');
   const userText = (overrideText || inp.value || '').trim();
   if (!userText) return;
+  lastUserMsg = userText;
   inp.value = ''; aiBusy = true;
 
   const hasHanzi = /[\u4e00-\u9fff]/.test(userText);
@@ -330,17 +449,18 @@ async function sendAiMessage(overrideText = null) {
   const bio = NPC_BIOS[activeNpcId] || '친절한 대만 현지인';
   const cityKo = CITY_CONFIG[currentCity]?.nameKo || '대만';
   const histTxt = aiHistory.slice(-6).map(h => `${h.role}: ${h.text}`).join('\n');
-  const prompt = `당신은 대만 ${cityKo}의 현지인 NPC입니다.\n역할: ${bio}\n상대방은 한국인 여행자 "${GameState.nickname}"입니다.\n최근 대화:\n${histTxt}\n여행자의 말: "${userText}"\n\n반드시 아래 JSON 형식으로만 답하세요:\n{\n  "zh": "자연스러운 대만식 번체자(臺灣繁體中文) 대답 1~2문장 (너무 길지 않게 25자 내외)",\n  "read": "위 zh 문장 전체를 빠짐없이 한국어 발음으로 표기 (생략 없이 끝까지)",\n  "ko": "위 zh 문장의 자연스러운 한국어 번역",\n  "next_tip": "여행자가 이어서 대만어로 물어볼 수 있는 짧은 추천 질문 1개 (한국어)"\n}`;
+  const prompt = `당신은 대만 ${cityKo}의 현지인 NPC입니다.\n역할: ${bio}\n상대방은 한국인 여행자 "${GameState.nickname}"입니다.\n최근 대화:\n${histTxt}\n여행자의 말: "${userText}"\n\n반드시 아래 JSON 형식으로만 답하세요:\n{\n  "zh": "자연스러운 대만식 번체자(臺灣繁體中文) 대답 1~2문장 (너무 길지 않게 25자 내외)",\n  "read": "위 zh 문장 전체를 빠짐없이 한국어 발음으로 표기 (생략 없이 끝까지)",\n  "ko": "위 zh 문장의 자연스러운 한국어 번역",\n  "effect": "여행자가 눈을 원하면 snow, 비를 원하면 rain, 불꽃놀이를 원하면 fireworks, 날씨를 멈추거나 맑게 해달라면 clear, 그 외에는 none",\n  "next_tip": "여행자가 이어서 해볼 만한 짧은 추천 질문 1개 (한국어)"\n}`;
 
   try {
     const reply = await callGeminiAPI(apiKey, prompt);
     aiHistory.push({ role: '여행자', text: userText }, { role: 'NPC', text: reply.zh });
     addBubble('npc', activeNpcId, `${activeNpcTitle} 🤖`, reply.zh || '你好！歡迎來台灣！', reply.read || '니하오! 환잉 라이 타이완!', reply.ko || '안녕하세요! 대만에 잘 오셨어요!');
     addScore(20, 'AI 대만어 회화!');
-    renderAiChips([reply.next_tip || '이 도시의 추천 장소 알려주세요!', '謝謝！(감사합니다!)', '대만어 하나만 더 알려주세요!']);
+    if (reply.effect && reply.effect !== 'none') triggerWeatherEffect(reply.effect);
+    renderAiChips([reply.next_tip || '이 도시의 추천 장소 알려주세요!', '불꽃놀이 보여주세요!', '날씨 맑게 해주세요!']);
   } catch (err) {
     playSfx('wrong');
-    showToast(`⚠️ AI 오류: ${err.message.slice(0, 60)}`);
+    showToast(`⚠️ AI 오류: ${err.message.slice(0, 80)}`);
     renderAiChips(['다시 시도하기', 'API 키 확인하기']);
   } finally {
     aiBusy = false;
@@ -533,6 +653,7 @@ function replayReviewAudio() { if (revCur) speakTW(revCur.zh, 'me'); }
 
 function enterCity(cityId) {
   unlockAudio(); playSfx('start'); saveNickname(); currentCity = cityId;
+  if (fxCtx) { fxType = 'none'; fxItems = []; fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height); }
   document.getElementById('title-screen').classList.add('hidden');
   document.getElementById('hud').classList.add('active');
   if (typeof initThreeCore === 'function' && !window.threeCoreReady) initThreeCore();
@@ -543,6 +664,7 @@ function enterCity(cityId) {
 }
 function returnToTitle() {
   closeChat(); closeJournal(); closeEnding(); closeSummary(); closeAiSettings(); stopSpeech(); playSfx('close');
+  if (fxCtx) { fxType = 'none'; fxItems = []; fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height); }
   currentCity = null; if (typeof resetFerryState === 'function') resetFerryState();
   document.getElementById('hud').classList.remove('active');
   document.getElementById('title-screen').classList.remove('hidden');
