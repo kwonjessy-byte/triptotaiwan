@@ -1,5 +1,5 @@
 // =================================================
-// world2.js · 단수이 · 이란 · 지우펀 · 타이동 3D 월드 + 타이동 열기구 비행 + 지우펀 계단!
+// world2.js · 단수이·이란·지우펀·타이동 3D 월드 (이란 바닷가·온천 화면 깨짐 완벽 수정!)
 // =================================================
 let extraAnimObjs = [], balloonObj = null, balloonRiding = false, balloonT = 0;
 
@@ -42,7 +42,8 @@ function buildTamsui() {
   playerPos.set(0, 0.2, 7.2); playerYaw = Math.PI; camYaw = 0; camDist = 6.4;
 
   const mainG = at(new THREE.Mesh(new THREE.BoxGeometry(20, 0.2, 26), new THREE.MeshStandardMaterial({ map: makeRichGroundTex('#b88970','#a3755d','#8c5f49',8,10,'tile') })), -1, 0.1, -2); mainG.receiveShadow = true; worldGroup.add(mainG);
-  const river = at(new THREE.Mesh(new THREE.PlaneGeometry(60, 90), new THREE.MeshStandardMaterial({ color: 0x3b586e, roughness: 0.16, metalness: 0.5 })), 36, -0.35, -6); river.rotation.x = -Math.PI / 2; worldGroup.add(river);
+  // 강물이 육지 밑으로 겹치지 않게 x=9.0부터 깔끔하게 시작!
+  const river = at(new THREE.Mesh(new THREE.PlaneGeometry(60, 90), new THREE.MeshStandardMaterial({ color: 0x3b586e, roughness: 0.16, metalness: 0.5 })), 39, -0.35, -6); river.rotation.x = -Math.PI / 2; worldGroup.add(river);
 
   const fort = at(new THREE.Mesh(new THREE.BoxGeometry(6.5, 5.4, 6.5), new THREE.MeshStandardMaterial({ map: makeBuildingTex('#9e3223','#591a12',false) })), -9.5, 2.9, 3.5); fort.castShadow = true; worldGroup.add(fort);
   const fp = at(new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.85), new THREE.MeshBasicMaterial({ map: makeSignTex('淡水 紅毛城', '#241412', '#ffe082', '#d4a359', false) })), -6.2, 4.4, 3.5); fp.rotation.y = Math.PI / 2; worldGroup.add(fp);
@@ -99,21 +100,28 @@ function buildYilan() {
   sun.shadow.mapSize.set(2048, 2048); sun.shadow.camera.left = -22; sun.shadow.camera.right = 24; sun.shadow.camera.top = 24; sun.shadow.camera.bottom = -24; worldGroup.add(sun);
   particlesMesh = createAtmosphericParticles(0xffffff, 90); worldGroup.add(particlesMesh);
 
-  playerPos.set(0, 0.2, 8.2); playerYaw = Math.PI; camYaw = 0; camDist = 6.4;
+  playerPos.set(0, 0.22, 8.2); playerYaw = Math.PI; camYaw = 0; camDist = 6.4;
 
-  const town = at(new THREE.Mesh(new THREE.BoxGeometry(14, 0.2, 32), new THREE.MeshStandardMaterial({ map: makeRichGroundTex('#c7b9a3','#b8a890','#a6967e',6,12,'tile') })), -3.5, 0.1, -3); town.receiveShadow = true; worldGroup.add(town);
-  const blackSand = at(new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.2, 32), new THREE.MeshStandardMaterial({ map: makeRichGroundTex('#4a4644','#3d3938','#595452',3,12,'sand') })), 6.8, 0.1, -3); blackSand.receiveShadow = true; worldGroup.add(blackSand);
-  const ocean = at(new THREE.Mesh(new THREE.PlaneGeometry(80, 110), new THREE.MeshStandardMaterial({ color: 0x168aad, roughness: 0.15, metalness: 0.35 })), 48, -0.3, -4); ocean.rotation.x = -Math.PI / 2; worldGroup.add(ocean);
+  // ⭐ 겹침(Z-fighting) 0%로 완벽 분리: 마을(-10.5~+3.0) | 나무 경계(+3.0~+3.5) | 검은 모래(+3.5~+10.5) | 바다(+10.5~+90.5)!
+  const town = at(new THREE.Mesh(new THREE.BoxGeometry(13.5, 0.24, 32), new THREE.MeshStandardMaterial({ map: makeRichGroundTex('#c7b9a3','#b8a890','#a6967e',6,12,'tile') })), -3.75, 0.1, -3); town.receiveShadow = true; worldGroup.add(town);
+  const deck = at(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.28, 32), new THREE.MeshStandardMaterial({ color: 0x7c583c, roughness: 0.85 })), 3.25, 0.12, -3); deck.receiveShadow = true; worldGroup.add(deck);
+  const blackSand = at(new THREE.Mesh(new THREE.BoxGeometry(7.0, 0.2, 32), new THREE.MeshStandardMaterial({ map: makeRichGroundTex('#4a4644','#3d3938','#595452',3,12,'sand') })), 7.0, 0.08, -3); blackSand.receiveShadow = true; worldGroup.add(blackSand);
+
+  const ocean = at(new THREE.Mesh(new THREE.PlaneGeometry(80, 110), new THREE.MeshStandardMaterial({ color: 0x168aad, roughness: 0.15, metalness: 0.35 })), 50.5, -0.18, -4); ocean.rotation.x = -Math.PI / 2; worldGroup.add(ocean);
+  const foam = at(new THREE.Mesh(new THREE.PlaneGeometry(0.85, 32), new THREE.MeshBasicMaterial({ color: 0xe0f7fa, transparent: true, opacity: 0.65 })), 10.95, -0.14, -3); foam.rotation.x = -Math.PI / 2; worldGroup.add(foam);
+  extraAnimObjs.push({ mesh: foam, type: 'sway', baseX: 10.95, phase: 0 });
 
   const turtle = new THREE.Group(), tm = new THREE.MeshStandardMaterial({ color: 0x386641, roughness: 0.9 });
   const shell = at(new THREE.Mesh(new THREE.SphereGeometry(7.5, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), tm), 0, 0, 0); shell.scale.set(1.2, 0.72, 1.75); turtle.add(shell);
   turtle.add(at(new THREE.Mesh(new THREE.SphereGeometry(2.6, 12, 10), tm), 0, 1.8, -12.5));
-  worldGroup.add(at(turtle, 38, -0.4, -8));
+  worldGroup.add(at(turtle, 38, -0.18, -8));
 
   [0xff6b6b, 0xffd166, 0x4cc9f0].forEach((c, i) => { const sb = at(new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.8, 0.08), new THREE.MeshStandardMaterial({ color: c })), 8.4, 1.0, 2.5 + i * 1.4); sb.rotation.z = 0.15; worldGroup.add(sb); });
 
-  worldGroup.add(at(new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.65, 5.2), new THREE.MeshStandardMaterial({ color: 0x7c746a })), -6.8, 0.42, -12.5));
-  worldGroup.add(at(new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.68, 4.4), new THREE.MeshStandardMaterial({ color: 0x72efdd, roughness: 0.1, transparent: true, opacity: 0.82 })), -6.8, 0.43, -12.5));
+  // 자오시 족욕 온천: 4면 돌벽 분리 배치 (겹침 깨짐 0%!)
+  const rimM = new THREE.MeshStandardMaterial({ color: 0x7c746a, roughness: 0.9 });
+  [[-6.8, -15.0, 5.6, 0.4], [-6.8, -10.0, 5.6, 0.4], [-9.4, -12.5, 0.4, 4.6], [-4.2, -12.5, 0.4, 4.6]].forEach(([rx, rz, rw, rd]) => worldGroup.add(at(new THREE.Mesh(new THREE.BoxGeometry(rw, 0.58, rd), rimM), rx, 0.51, rz)));
+  worldGroup.add(at(new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.36, 4.6), new THREE.MeshStandardMaterial({ color: 0x72efdd, roughness: 0.12, transparent: true, opacity: 0.85 })), -6.8, 0.42, -12.5));
   worldGroup.add(at(new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.85), new THREE.MeshBasicMaterial({ map: makeSignTex('礁溪 露天溫泉', '#28523d', '#ffe8a3', '#d4a359', false) })), -6.8, 2.4, -15.2));
   for (let i = 0; i < 6; i++) {
     const steam = at(new THREE.Mesh(new THREE.SphereGeometry(0.45, 10, 10), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.32 })), -8.0 + i * 0.5, 1.2 + (i % 3) * 0.4, -12.5 + (i % 2) * 0.8);
@@ -122,34 +130,34 @@ function buildYilan() {
 
   const jTrain = at(createRailVehicle(0x457b9d, 0xf4a261, '幾米 星空火車', 2), 4.5, 3.8, -15.5); jTrain.rotation.y = Math.PI / 2; worldGroup.add(jTrain);
   extraAnimObjs.push({ mesh: jTrain, type: 'bob', baseY: 3.8, phase: 0 });
-  [0xe76f51, 0x2a9d8f, 0xe9c46a].forEach((c, i) => worldGroup.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.55, 0.35), new THREE.MeshStandardMaterial({ color: c })), 1.5 + i * 1.1, 0.48, -15.2)));
+  [0xe76f51, 0x2a9d8f, 0xe9c46a].forEach((c, i) => worldGroup.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.55, 0.35), new THREE.MeshStandardMaterial({ color: c })), 1.5 + i * 1.1, 0.5, -15.2)));
 
   const lostBag = new THREE.Group();
   lostBag.add(new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.42, 0.25), new THREE.MeshStandardMaterial({ color: 0xe63946, emissive: 0x7a1212, emissiveIntensity: 0.5 })));
   lostBag.add(new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.02, 8, 16), new THREE.MeshBasicMaterial({ color: 0xffe066 })));
   worldGroup.add(at(lostBag, -1.5, 0.95, 9.0)); specialObjs.charm = lostBag;
-  interactables.push({ id: 'charm', type: 'item', btn: '🧳 반짝이는 빨간 여행가방 줍기 [E]', pos: new THREE.Vector3(-1.5, 0.2, 9.0), radius: 2.5 });
+  interactables.push({ id: 'charm', type: 'item', btn: '🧳 반짝이는 빨간 여행가방 줍기 [E]', pos: new THREE.Vector3(-1.5, 0.22, 9.0), radius: 2.5 });
 
   const scShop = createVendorStall({ signText: '宜蘭 三星蔥油餅', signBg: '#2d6a4f', awningCol: '#40916c', menuTitle: '宜蘭名產 · 蔥油餅', menuRows: [['三星蔥油餅加蛋', 'NT$ 45'], ['雙蛋蔥油餅', 'NT$ 55']], npcOpt: { shirt: 0xd8f3dc, pants: 0x334155, hair: 0x2b1d18, apron: 0x1b4332 }, propType: 'jipai' });
-  worldGroup.add(at(scShop.shop, -5.8, 0.2, 2.5));
+  worldGroup.add(at(scShop.shop, -5.8, 0.22, 2.5));
   const mSc = at(createFloatingMarker(0xffd166), -5.0, 3.65, 2.5); worldGroup.add(mSc);
   registerNameplate(scShop.npc, '파전', '蔥嬸', false, 2.35);
-  interactables.push({ id: 'scallionAuntie', type: 'npc', title: '🥞 蔥嬸 (삼성 파전 아주머니)', btn: '🥞 파전 계란추가 퀴즈 [E]', pos: new THREE.Vector3(-4.2, 0.2, 2.5), radius: 2.8, marker: mSc, mesh: scShop.npc, fixedNpc: true });
+  interactables.push({ id: 'scallionAuntie', type: 'npc', title: '🥞 蔥嬸 (삼성 파전 아주머니)', btn: '🥞 파전 계란추가 퀴즈 [E]', pos: new THREE.Vector3(-4.2, 0.22, 2.5), radius: 2.8, marker: mSc, mesh: scShop.npc, fixedNpc: true });
 
   const kqShop = createVendorStall({ signText: '宜蘭 古早金棗茶', signBg: '#d97706', awningCol: '#f59e0b', menuTitle: '宜蘭特產 · 金棗茶', menuRows: [['冰鎮金棗茶', 'NT$ 45'], ['熱金棗茶', 'NT$ 45']], npcOpt: { shirt: 0xfef3c7, pants: 0x3b332d, hair: 0x221a16, apron: 0xb45309 }, propType: 'boba' });
-  worldGroup.add(at(kqShop.shop, -5.8, 0.2, -4.5));
+  worldGroup.add(at(kqShop.shop, -5.8, 0.22, -4.5));
   const mKq = at(createFloatingMarker(0xffd166), -5.0, 3.65, -4.5); worldGroup.add(mKq);
   registerNameplate(kqShop.npc, '금귤차', '金老闆', false, 2.35);
-  interactables.push({ id: 'kumquatBoss', type: 'npc', title: '🍊 金老闆 (금귤차 사장님)', btn: '🍊 금귤차 시음 퀴즈 [E]', pos: new THREE.Vector3(-4.2, 0.2, -4.5), radius: 2.8, marker: mKq, mesh: kqShop.npc, fixedNpc: true });
+  interactables.push({ id: 'kumquatBoss', type: 'npc', title: '🍊 金老闆 (금귤차 사장님)', btn: '🍊 금귤차 시음 퀴즈 [E]', pos: new THREE.Vector3(-4.2, 0.22, -4.5), radius: 2.8, marker: mKq, mesh: kqShop.npc, fixedNpc: true });
 
-  [[8.5, 9], [8.5, -12], [-8.5, 7], [-8.5, -8]].forEach(([x, z]) => worldGroup.add(at(createPalmTree(), x, 0.2, z)));
+  [[8.5, 9], [8.5, -12], [-8.5, 7], [-8.5, -8]].forEach(([x, z]) => worldGroup.add(at(createPalmTree(), x, x > 3.2 ? 0.18 : 0.22, z)));
 
-  addNPC({ id: 'surfCoach', badge: '서핑', shortName: '阿浪', title: '🏄 阿浪 (와이아오 서핑 코치)', btn: '🏄 서핑 회화 퀴즈 [E]', pos: new THREE.Vector3(6.2, 0.2, 4.0), rot: -Math.PI / 2, look: { shirt: 0x0ea5e9, pants: 0xf4a261, hair: 0x261d17 } });
-  addNPC({ id: 'turtleUncle', badge: '전망대', shortName: '海伯', title: '🐢 海伯 (거북이섬 전망대)', btn: '🐢 거북이섬 퀴즈 [E]', pos: new THREE.Vector3(6.2, 0.2, -6.5), rot: -Math.PI / 2, look: { shirt: 0x3b82f6, pants: 0x334155, hair: 0x94a3b8, hat: 0x1e3a5f } });
-  addNPC({ id: 'spaGrandma', badge: '온천', shortName: '溫泉奶奶', title: '♨️ 溫泉奶奶 (자오시 할머니)', btn: '♨️ 온천 족욕 회화 [E]', pos: new THREE.Vector3(-5.5, 0.2, -9.2), rot: 0, look: { shirt: 0xa64d5d, pants: 0x3b3536, hair: 0xe2e8f0, glasses: true } });
-  addNPC({ id: 'jimmyGirl', badge: '지미공원', shortName: '小米', title: '🚂 小米 (지미 공원 소녀)', btn: '🚂 지미 공원 대화 [E]', pos: new THREE.Vector3(3.0, 0.2, -13.5), rot: 0, look: { shirt: 0xe76f51, pants: 0x264653, hair: 0x2b1d18 } });
+  addNPC({ id: 'surfCoach', badge: '서핑', shortName: '阿浪', title: '🏄 阿浪 (와이아오 서핑 코치)', btn: '🏄 서핑 회화 퀴즈 [E]', pos: new THREE.Vector3(6.2, 0.18, 4.0), rot: -Math.PI / 2, look: { shirt: 0x0ea5e9, pants: 0xf4a261, hair: 0x261d17 } });
+  addNPC({ id: 'turtleUncle', badge: '전망대', shortName: '海伯', title: '🐢 海伯 (거북이섬 전망대)', btn: '🐢 거북이섬 퀴즈 [E]', pos: new THREE.Vector3(6.2, 0.18, -6.5), rot: -Math.PI / 2, look: { shirt: 0x3b82f6, pants: 0x334155, hair: 0x94a3b8, hat: 0x1e3a5f } });
+  addNPC({ id: 'spaGrandma', badge: '온천', shortName: '溫泉奶奶', title: '♨️ 溫泉奶奶 (자오시 할머니)', btn: '♨️ 온천 족욕 회화 [E]', pos: new THREE.Vector3(-5.5, 0.22, -9.2), rot: 0, look: { shirt: 0xa64d5d, pants: 0x3b3536, hair: 0xe2e8f0, glasses: true } });
+  addNPC({ id: 'jimmyGirl', badge: '지미공원', shortName: '小米', title: '🚂 小米 (지미 공원 소녀)', btn: '🚂 지미 공원 대화 [E]', pos: new THREE.Vector3(3.0, 0.22, -13.5), rot: 0, look: { shirt: 0xe76f51, pants: 0x264653, hair: 0x2b1d18 } });
 
-  [{ id: 'yl_beach', name: '와이아오 서핑 해변', pos: new THREE.Vector3(7.5, 0.2, 7.0) }, { id: 'yl_turtle', name: '거북이섬 전망대', pos: new THREE.Vector3(7.5, 0.2, -9.5) }, { id: 'yl_spa', name: '자오시 족욕 온천', pos: new THREE.Vector3(-7.5, 0.2, -9.5) }, { id: 'yl_jimmy', name: '지미 공원 동화 기차', pos: new THREE.Vector3(5.5, 0.2, -14.5) }].forEach(c => {
+  [{ id: 'yl_beach', name: '와이아오 서핑 해변', pos: new THREE.Vector3(7.5, 0.18, 7.0) }, { id: 'yl_turtle', name: '거북이섬 전망대', pos: new THREE.Vector3(7.5, 0.18, -9.5) }, { id: 'yl_spa', name: '자오시 족욕 온천', pos: new THREE.Vector3(-7.5, 0.22, -9.5) }, { id: 'yl_jimmy', name: '지미 공원 동화 기차', pos: new THREE.Vector3(5.5, 0.18, -14.5) }].forEach(c => {
     const m = at(createFloatingMarker(0xff8fab), c.pos.x, 1.75, c.pos.z); worldGroup.add(m);
     interactables.push({ id: c.id, type: 'col', colKind: 'photo', label: c.name, btn: `📸 ${c.name} 촬영 [E]`, pos: c.pos, radius: 2.5, marker: m });
   });
@@ -289,7 +297,8 @@ const _origGround = getGroundY;
 getGroundY = function (x, z) {
   if (currentCity === 'tamsui') return (x >= 9 && x <= 23) ? tamsuiBridgeY(x) : 0.2;
   if (currentCity === 'jiufen') return jiufenStairY(z);
-  if (currentCity === 'yilan' || currentCity === 'taitung') return 0.2;
+  if (currentCity === 'yilan') return x > 3.4 ? 0.18 : 0.22;
+  if (currentCity === 'taitung') return 0.2;
   return _origGround(x, z);
 };
 
@@ -380,7 +389,7 @@ animate = function () {
   extraAnimObjs.forEach(o => {
     if (o.type === 'bob') o.mesh.position.y = o.baseY + Math.sin(t * 1.4 + o.phase) * 0.65;
     else if (o.type === 'steam') o.mesh.position.y = o.baseY + ((t * 0.6 + o.phase) % 1.4);
-    else if (o.type === 'sway') o.mesh.position.x = o.baseX + Math.sin(t * 2 + o.phase) * 0.08;
+    else if (o.type === 'sway') o.mesh.position.x = o.baseX + Math.sin(t * 2 + o.phase) * 0.1;
   });
 
   if (balloonRiding && balloonObj) {
