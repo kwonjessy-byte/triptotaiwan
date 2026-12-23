@@ -1,5 +1,5 @@
 // =================================================
-// audio_ui.js · 즉석 단어카드 학습 + 새문장 생성 + 구절 끊어듣기 + 모바일 캐릭터 시선보정
+// audio_ui.js · 180+ 단어 순서별 분해 + 즉석 암기카드 + 구절 끊어듣기 + 모바일 최적화
 // =================================================
 const ALL_CITIES = ['taipei', 'tainan', 'kaohsiung', 'tamsui', 'yilan', 'jiufen', 'taitung'];
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -9,41 +9,84 @@ let ambientOn = false, ambientNode = null, ambientGain = null;
 const SPEED_MODES = [{ mult: 0.74, label: '🐢 느리게' }, { mult: 0.56, label: '🐌 아주느림' }, { mult: 0.96, label: '⚡ 보통' }];
 let speedIdx = 0;
 
-// 대화 중 자동 추출되는 실전 대만어 핵심 단어 사전
+// 180+ 대만어 실전 단어 사전 (문장 속 단어들을 왼쪽→오른쪽 순서대로 자동 분해!)
 const MINI_DICT = [
-  ['古早味蛋糕','구자오웨이 딴까오','대왕 카스테라'],['花生捲冰淇淋','화성쥐엔 빙치린','땅콩 아이스크림'],
-  ['溫體牛肉湯','원티 니우로우탕','온체 우육탕'],['不要香菜','부야오 샹차이','고수 빼주세요'],
-  ['半糖少冰','반탕 사오빙','당도 반 얼음 적게'],['珍珠奶茶','쩐주나이차','버블티'],
-  ['池上便當','츠상 비엔땅','츠상 도시락'],['酸酸甜甜','쏸쏸 티엔티엔','새콤달콤'],
-  ['平安健康','핑안 찌엔캉','평안하고 건강'],['幫我拍照','빵 워 파이짜오','사진 찍어주세요'],
-  ['便宜一點','피엔이 이디엔','조금 깎아주세요'],['不好意思','부하오이스','실례합니다'],
-  ['歡迎光臨','환잉 꽝린','어서 오세요'],['多少錢','뚜어사오치엔','얼마예요?'],
-  ['沒問題','메이 원티','문제없어요'],['不客氣','부 커치','천만에요'],
-  ['好可愛','하오 커아이','너무 귀여워'],['好好吃','하오하오츠','너무 맛있어'],
-  ['好好喝','하오하오허','너무 맛있어(음료)'],['好好聽','하오하오팅','노래 좋아'],
-  ['好浪漫','하오 랑만','로맨틱해'],['好舒服','하오 수푸','시원·편해'],
-  ['太棒了','타이빵 러','최고예요!'],['真的嗎','전더 마','정말요?'],
-  ['不要辣','부야오 라','안 맵게'],['牛肉湯','니우로우탕','우육탕'],
-  ['蔥油餅','총요우빙','파전'],['烤魷魚','카오요우위','오징어구이'],
-  ['烏龍茶','우롱차','우롱차'],['熱氣球','러치치우','열기구'],
-  ['龜山島','궤이산따오','거북이섬'],['腳踏車','쟈오타처','자전거'],
-  ['你好','니하오','안녕하세요'],['謝謝','시에시에','감사합니다'],
-  ['請問','칭원','여쭤볼게요'],['歹勢','파이세','죄송해요(대만어)'],
-  ['真水','찐수이','진짜 예뻐(대만어)'],['我要','워 야오','~주세요'],
-  ['一杯','이 뻬이','한 잔'],['一碗','이 완','한 그릇'],
-  ['一份','이 펀','하나'],['加蛋','쨔딴','계란 추가'],
-  ['雞排','지파이','지파이'],['阿給','아게이','아게이'],
-  ['芋圓','위위안','위위안'],['釋迦','스쨔','석가 과일'],
-  ['熱的','러더','따뜻한 것'],['冰的','빙더','차가운 것'],
-  ['幾點','지디엔','몇 시'],['借過','찌에꿔','지나갈게요'],
-  ['小心','샤오신','조심해요'],['加油','쨔요우','화이팅!'],
-  ['買票','마이퍄오','표 사기'],['坐船','쭈어추안','배 타기'],
-  ['看海','칸하이','바다 보기'],['車票','처퍄오','기차표'],
-  ['鋼琴','깡친','피아노'],['夕陽','시양','노을'],
-  ['衝浪','총랑','서핑'],['溫泉','원추안','온천'],
-  ['雨傘','위산','우산'],['樓梯','러우티','계단'],
-  ['夜景','예징','야경'],['星星','싱싱','별'],['禮門','리먼','예문']
-];
+  ['古早味蛋糕','구자오웨이 딴까오','대왕 카스테라'],['花生捲冰淇淋','화성쥐엔 빙치린','땅콩 아이스크림'],['溫體牛肉湯','원티 니우로우탕','온체 우육탕'],
+  ['不要香菜','부야오 샹차이','고수 빼주세요'],['半糖少冰','반탕 사오빙','당도 반·얼음 적게'],['微糖去冰','웨이탕 취빙','당도 조금·얼음 빼고'],
+  ['珍珠奶茶','쩐주나이차','버블티'],['池上便當','츠상 비엔땅','츠상 도시락'],['酸酸甜甜','쏸쏸 티엔티엔','새콤달콤'],
+  ['平安健康','핑안 찌엔캉','평안·건강'],['身體健康','선티 찌엔캉','건강하세요'],['幫我拍照','빵 워 파이짜오','사진 찍어주세요'],
+  ['便宜一點','피엔이 이디엔','조금 깎아주세요'],['不好意思','부하오이스','실례합니다'],['歡迎光臨','환잉 꽝린','어서 오세요'],
+  ['自由廣場','쯔요우 꽝창','자유광장'],['台北車站','타이베이 처짠','타이베이역'],['台南車站','타이난 처짠','타이난역'],
+  ['孔子廟','콩쯔먀오','공자묘'],['阿妹茶樓','아메이 차러우','아메이 찻집'],['淡江中學','딴쨩종쉬에','담강중학교'],
+  ['伯朗大道','보랑따따오','버랑다다오'],['金城武樹','찐청우수','금성무 나무'],['鹿野高台','루예 까오타이','루예 고원'],
+  ['多少錢','뚜어사오치엔','얼마예요?'],['沒問題','메이 원티','문제없어요'],['不客氣','부 커치','천만에요'],
+  ['好可愛','하오 커아이','너무 귀여워'],['好好吃','하오하오츠','너무 맛있어'],['好好喝','하오하오허','너무 맛있어(음료)'],
+  ['好好聽','하오하오팅','노래 너무 좋아'],['好漂亮','하오 퍄오량','너무 예뻐요'],['好浪漫','하오 랑만','너무 로맨틱해'],
+  ['好舒服','하오 수푸','시원·편해요'],['好方便','하오 팡비엔','너무 편해요'],['好熱情','하오 러칭','친절해요'],
+  ['太棒了','타이빵 러','최고예요!'],['太感謝','타이 깐시에','정말 감사해요'],['真的嗎','전더 마','정말요?'],
+  ['不要辣','부야오 라','안 맵게'],['牛肉湯','니우로우탕','우육탕'],['牛肉麵','니우로우미엔','우육면'],
+  ['蔥油餅','총요우빙','파전'],['烤魷魚','카오요우위','오징어구이'],['烏龍茶','우롱차','우롱차'],
+  ['金棗茶','찐자오차','금귤차'],['熱氣球','러치치우','열기구'],['龜山島','궤이산따오','거북이섬'],
+  ['腳踏車','쟈오타처','자전거'],['平安符','핑안푸','평안부적'],['祈福卡','치푸카','소원 패'],
+  ['紅毛城','홍마오청','홍마오청'],['情人橋','칭런차오','연인의 다리'],['彩虹橋','차이홍차오','무지개 다리'],
+  ['彩虹教堂','차이홍쟈오탕','무지개 교회'],['旗津燈塔','치진 덩타','치진 등대'],['紅燈籠','홍덩롱','붉은 홍등'],
+  ['行李箱','싱리샹','여행가방'],['鐵花村','티에화춘','철화촌'],['幾米公園','지미 꽁위엔','지미 공원'],
+  ['衝浪板','총랑반','서핑보드'],['公車站','공처짠','버스정류장'],['火車站','후어처짠','기차역'],
+  ['老榕樹','라오롱수','반얀나무'],['過馬路','꿔 마루','길 건너다'],['剛出爐','깡 추루','방금 구운'],
+  ['熱騰騰','러텅텅','따끈따끈한'],['香噴噴','샹펀펀','고소한'],['三零七號','싼링치 하오','307번'],
+  ['你好','니하오','안녕하세요'],['謝謝','시에시에','감사합니다'],['感謝','깐시에','감사하다'],
+  ['請問','칭원','여쭤볼게요'],['歹勢','파이세','죄송해요(대만어)'],['真水','찐수이','예뻐요(대만어)'],
+  ['拜拜','바이바이','안녕히 계세요'],['告訴','까오수','알려주다'],['知道','즈따오','알다'],
+  ['認識','런스','알게 되다'],['歡迎','환잉','환영해요'],['喜歡','시환','좋아하다'],
+  ['可以','커이','~할 수 있다'],['應該','잉까이','~해야 한다'],['準備','준베이','준비하다'],
+  ['記得','찌더','기억하다'],['覺得','쥐에더','생각하다'],['幫忙','빵망','도와주다'],
+  ['打擾','다라오','방해하다'],['拍照','파이짜오','사진 찍다'],['散步','싼부','산책하다'],
+  ['旅行','뤼싱','여행하다'],['好玩','하오완','재밌다'],['好吃','하오츠','맛있다'],
+  ['好喝','하오허','맛있다(음료)'],['方便','팡비엔','편리하다'],['便宜','피엔이','저렴하다'],
+  ['開心','카이신','기쁘다'],['愉快','위콰이','즐겁다'],['親切','친치에','친절하다'],
+  ['漂亮','퍄오량','예쁘다'],['美麗','메이리','아름답다'],['浪漫','랑만','로맨틱하다'],
+  ['溫暖','원누안','따뜻하다'],['涼快','량콰이','시원하다'],['新鮮','신시엔','신선하다'],
+  ['特別','터비에','특별하다'],['重要','쫑야오','중요하다'],['真的','전더','정말'],
+  ['非常','페이창','매우'],['超級','차오지','완전/초'],['一點','이디엔','조금'],
+  ['一起','이치','함께'],['慢慢','만만','천천히'],['今天','찐티엔','오늘'],
+  ['現在','시엔짜이','지금'],['剛才','깡차이','방금'],['下次','샤츠','다음에'],
+  ['隨時','쑤이스','언제든'],['哪裡','나리','어디'],['這裡','쩌리','여기'],
+  ['對面','뚜이미엔','건너편'],['旁邊','팡비엔','옆'],['前面','치엔미엔','앞'],
+  ['右邊','요우비엔','오른쪽'],['左邊','쭈어비엔','왼쪽'],['什麼','선머','무엇'],
+  ['怎麼','전머','어떻게'],['幾點','지디엔','몇 시'],['多少','뚜어사오','얼마'],
+  ['我們','워먼','우리'],['我要','워 야오','~주세요'],['我想','워 샹','~하고 싶다'],
+  ['一杯','이 뻬이','한 잔'],['一碗','이 완','한 그릇'],['一份','이 펀','1인분/하나'],
+  ['一張','이 장','한 장'],['一串','이 추안','한 꼬치'],['一把','이 바','한 자루(우산)'],
+  ['一台','이 타이','한 대'],['一個','이 거','한 개'],['老闆','라오반','사장님'],
+  ['阿姨','아이','아주머니'],['阿伯','아보','아저씨'],['奶奶','나이나이','할머니'],
+  ['爺爺','예예','할아버지'],['老師','라오스','선생님'],['站長','짠장','역장님'],
+  ['機長','지장','기장님'],['朋友','펑여우','친구'],['台灣','타이완','대만'],
+  ['台北','타이베이','타이베이'],['台南','타이난','타이난'],['高雄','까오숑','가오슝'],
+  ['淡水','딴수이','단수이'],['宜蘭','이란','이란'],['九份','지우펀','지우펀'],
+  ['台東','타이동','타이동'],['旗津','치진','치진섬'],['礁溪','쨔오시','자오시'],
+  ['公車','공처','버스'],['火車','후어처','기차'],['輕軌','칭궤이','경전철'],
+  ['渡輪','뚜룬','페리(배)'],['機車','찌처','스쿠터'],['車票','처퍄오','기차표'],
+  ['船票','추안퍄오','배표'],['買票','마이퍄오','표 사다'],['坐船','쭈어추안','배 타다'],
+  ['夜市','예스','야시장'],['老街','라오지에','옛거리'],['海邊','하이비엔','바닷가'],
+  ['沙灘','사탄','모래사장'],['海風','하이펑','바닷바람'],['看海','칸하이','바다 보다'],
+  ['夕陽','시양','노을'],['夜景','예징','야경'],['星星','싱싱','별'],
+  ['天氣','티엔치','날씨'],['下雨','샤위','비 오다'],['雨傘','위산','우산'],
+  ['樓梯','러우티','계단'],['溫泉','원추안','온천'],['衝浪','총랑','서핑'],
+  ['鋼琴','깡친','피아노'],['音樂','인위에','음악'],['電影','띠엔잉','영화'],
+  ['風景','펑징','풍경'],['歷史','리스','역사'],['美食','메이스','맛집/음식'],
+  ['飲料','인랴오','음료'],['雞排','지파이','지파이'],['阿給','아게이','아게이'],
+  ['芋圓','위위안','위위안'],['釋迦','스쨔','석가 과일'],['貓咪','마오미','고양이'],
+  ['加蛋','쨔딴','계란 추가'],['熱的','러더','따뜻한 것'],['冰的','빙더','차가운 것'],
+  ['借過','찌에꿔','지나갈게요'],['小心','샤오신','조심해요'],['加油','쨔요우','화이팅!'],
+  ['禮門','리먼','예문'],['招牌','자오파이','대표 메뉴'],['原味','위엔웨이','오리지널'],
+  ['小辣','샤오라','조금 맵게'],['現烤','시엔카오','갓 구운'],['現炸','시엔자','갓 튀긴'],
+  ['一百','이바이','100'],['紅色','홍서','빨간색'],['白色','바이서','하얀색'],
+  ['綠色','뤼서','초록색'],['買','마이','사다'],['喝','허','마시다'],
+  ['吃','츠','먹다'],['看','칸','보다'],['走','저우','걷다'],
+  ['搭','다','타다(교통)'],['找','자오','찾다'],['幫','빵','돕다'],
+  ['租','주','빌리다'],['去','취','가다'],['來','라이','오다'],
+  ['說','수어','말하다'],['聽','팅','듣다'],['對','뚜이','맞아요']
+].sort((a, b) => b[0].length - a[0].length);
 
 function injectEnhancedChatStyles() {
   if (document.getElementById('v3-ux-style')) return;
@@ -51,29 +94,29 @@ function injectEnhancedChatStyles() {
   s.textContent = `
     #chat-window { background: rgba(20,13,12,0.48) !important; backdrop-filter: blur(4px) !important; }
     .chat-head { background: rgba(34,20,17,0.72) !important; }
-    .bubble-wrap.npc .bubble { background: rgba(36,22,18,0.72) !important; }
-    .bubble-wrap.me .bubble { background: rgba(130,42,28,0.74) !important; }
+    .bubble-wrap.npc .bubble { background: rgba(36,22,18,0.74) !important; }
+    .bubble-wrap.me .bubble { background: rgba(130,42,28,0.76) !important; }
     #chat-choices { background: rgba(18,11,10,0.52) !important; }
     .reply-btn { background: rgba(42,27,22,0.78) !important; }
     .b-zh { text-shadow: 0 1px 4px rgba(0,0,0,0.85); }
     .phrase-strip { margin-top: 6px; padding-top: 5px; border-top: 1px dashed rgba(255,224,153,0.22); display: flex; flex-wrap: wrap; gap: 4px; }
     .p-chip { font-family: 'Noto Serif TC','Galmuri11',sans-serif; font-size: 11px; padding: 2px 7px; border-radius: 6px; background: rgba(255,224,153,0.14); border: 1px solid rgba(255,224,153,0.42); color: #fff6d6; cursor: pointer; }
     .p-chip.speaking, .p-chip:hover { background: #d97706; border-color: #fff; color: #fff; }
-    .w-pill { font-family: 'Galmuri11',monospace; font-size: 10px; padding: 2px 7px; border-radius: 999px; background: rgba(56,189,248,0.16); border: 1px solid rgba(125,211,252,0.5); color: #e0f2fe; cursor: pointer; }
+    .w-pill { font-family: 'Galmuri11',monospace; font-size: 10px; padding: 2px 7px; border-radius: 999px; background: rgba(56,189,248,0.18); border: 1px solid rgba(125,211,252,0.52); color: #e0f2fe; cursor: pointer; }
     .w-pill b { font-family: 'Noto Serif TC',serif; color: #ffe066; margin-right: 3px; font-size: 11px; }
-    .w-pill:hover { background: rgba(56,189,248,0.38); }
+    .w-pill:hover { background: rgba(56,189,248,0.42); }
     .b-tools { display: flex; gap: 3px; flex-shrink: 0; }
     .b-play.slow-btn { background: rgba(74,222,128,0.18); border-color: rgba(134,239,172,0.55); color: #bbf7d0; }
     .b-play.card-btn { background: rgba(192,132,252,0.22); border-color: rgba(216,180,254,0.55); color: #f3e8ff; }
 
-    /* 즉석 암기 플래시카드 팝업 */
     #mini-card-pop { position: fixed; inset: 0; z-index: 165; background: rgba(10,6,6,0.72); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 16px; }
     #mini-card-pop.open { display: flex; }
-    .mc-box { width: min(440px, 100%); background: #241614; border: 3px solid #f0b86e; padding: 18px; text-align: center; box-shadow: 0 14px 40px rgba(0,0,0,0.75); }
+    .mc-box { width: min(460px, 100%); max-height: 88vh; overflow-y: auto; background: #241614; border: 3px solid #f0b86e; padding: 18px; text-align: center; box-shadow: 0 14px 40px rgba(0,0,0,0.75); }
     .mc-face { background: linear-gradient(135deg,#331e19,#47271f); border: 2px solid #d49a56; padding: 20px 14px; cursor: pointer; margin: 10px 0; }
-    .mc-zh { font-family: 'Noto Serif TC',serif; font-size: 26px; font-weight: 900; color: #fff; line-height: 1.35; }
+    .mc-zh { font-family: 'Noto Serif TC',serif; font-size: 25px; font-weight: 900; color: #fff; line-height: 1.38; }
     .mc-back { margin-top: 10px; padding-top: 9px; border-top: 1px dashed rgba(255,224,153,0.4); }
-    .mc-new { margin-top: 10px; text-align: left; font-size: 12px; background: rgba(28,16,38,0.85); border: 1.5px solid #c084fc; padding: 9px 11px; display: none; }
+    .mc-words { margin-top: 8px; display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+    .mc-new { margin-top: 10px; text-align: left; font-size: 12px; background: rgba(28,16,38,0.88); border: 1.5px solid #c084fc; padding: 9px 11px; display: none; }
 
     @media (max-width: 760px) {
       #chat-window { top: auto !important; bottom: 8px !important; left: 8px !important; right: 8px !important; width: calc(100% - 16px) !important; max-height: 44vh !important; background: rgba(18,12,11,0.44) !important; }
@@ -95,15 +138,15 @@ function injectEnhancedChatStyles() {
     sb.id = 'speed-btn'; sb.className = 'chat-small-btn'; sb.textContent = SPEED_MODES[speedIdx].label;
     sb.onclick = toggleSpeechSpeed; hb.prepend(sb);
   }
-  const pop = document.createElement('div');
-  pop.id = 'mini-card-pop';
+  const pop = document.createElement('div'); pop.id = 'mini-card-pop';
   pop.onclick = (e) => { if (e.target === pop) closeMiniCard(); };
   pop.innerHTML = `<div class="mc-box">
     <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:12px;color:#ffd166;">🃏 즉석 대만어 암기 카드</span><button class="chat-close-btn" onclick="closeMiniCard()">✕</button></div>
     <div class="mc-face" id="mc-face" onclick="flipMiniCard()"></div>
-    <div class="pc-actions" style="margin-top:8px;">
+    <div class="mc-words" id="mc-words"></div>
+    <div class="pc-actions" style="margin-top:10px;">
       <button class="pc-btn alt" onclick="speakMiniCardSlow()">🐢 천천히 듣기</button>
-      <button class="pc-btn purple" onclick="makeNewFromCard()">✨ 이 단어로 새 문장!</button>
+      <button class="pc-btn purple" onclick="makeNewFromCard()">✨ 이 표현으로 새 문장!</button>
       <button class="pc-btn green" onclick="saveMiniCard()">⭐ 저장</button>
     </div>
     <div class="mc-new" id="mc-new"></div>
@@ -122,19 +165,19 @@ function openMiniCard(zh, read, ko, persona = 'me') {
 function closeMiniCard() { stopSpeech(); document.getElementById('mini-card-pop').classList.remove('open'); }
 function flipMiniCard() { mcFlipped = !mcFlipped; playSfx('select'); renderMiniCard(); }
 function speakMiniCardSlow() { if (mcData) speakTW(mcData.zh, mcData.persona, null, 0.56); }
-function saveMiniCard() {
-  if (!mcData) return;
-  if (typeof shSavePhrase === 'function') shSavePhrase(mcData.zh, mcData.read, mcData.ko, '🃏 대화중 저장');
-  else showToast('⭐ 저장 완료!');
-}
+function saveMiniCard() { if (!mcData) return; if (typeof shSavePhrase === 'function') shSavePhrase(mcData.zh, mcData.read, mcData.ko, '🃏 대화중 저장'); else showToast('⭐ 저장 완료!'); }
 function renderMiniCard() {
   if (!mcData) return;
   document.getElementById('mc-face').innerHTML = `
     <div class="mc-zh">${mcData.zh}</div>
     ${mcFlipped
       ? `<div class="mc-back"><div class="b-read" style="font-size:12.5px;"><span class="lbl-tag lbl-read">발음</span>${mcData.read}</div><div class="b-ko" style="font-size:14px;margin-top:4px;"><span class="lbl-tag lbl-ko">뜻</span>${mcData.ko}</div></div>`
-      : `<div style="font-size:11px;color:#d6b289;margin-top:10px;">👆 카드를 터치하면 발음과 뜻이 뒤집혀요!</div>`}
-  `;
+      : `<div style="font-size:11px;color:#d6b289;margin-top:10px;">👆 카드를 터치하면 발음과 뜻이 뒤집혀요!</div>`}`;
+  const kws = extractKeyWords(mcData.zh);
+  const wBox = document.getElementById('mc-words');
+  wBox.innerHTML = kws.length > 1
+    ? kws.map(m => `<button class="w-pill" onclick="openMiniCard('${m.w}','${m.r.replace(/'/g,"\\'")}','${m.k.replace(/'/g,"\\'")}','${mcData.persona}')"><b>${m.w}</b>${m.k}</button>`).join('')
+    : '';
 }
 async function makeNewFromCard() {
   if (!mcData) return;
@@ -151,25 +194,17 @@ async function makeNewFromCard() {
   } catch (e) { box.innerHTML = `⚠️ 오류: ${e.message}`; }
 }
 
-function toggleSpeechSpeed() {
-  speedIdx = (speedIdx + 1) % SPEED_MODES.length; playSfx('select');
-  const b = document.getElementById('speed-btn'); if (b) b.textContent = SPEED_MODES[speedIdx].label;
-  showToast(`🔊 대만어 속도: ${SPEED_MODES[speedIdx].label}`);
-}
-
+function toggleSpeechSpeed() { speedIdx = (speedIdx + 1) % SPEED_MODES.length; playSfx('select'); const b = document.getElementById('speed-btn'); if (b) b.textContent = SPEED_MODES[speedIdx].label; showToast(`🔊 대만어 속도: ${SPEED_MODES[speedIdx].label}`); }
 function applyMobileChatCameraOffset(enable) {
   if (typeof camera === 'undefined' || !camera) return;
-  if (enable && window.innerWidth <= 760) {
-    const w = window.innerWidth, h = window.innerHeight;
-    camera.setViewOffset(w, h, 0, Math.round(h * 0.23), w, h);
-  } else camera.clearViewOffset();
+  if (enable && window.innerWidth <= 760) { const w = window.innerWidth, h = window.innerHeight; camera.setViewOffset(w, h, 0, Math.round(h * 0.23), w, h); }
+  else camera.clearViewOffset();
 }
 window.addEventListener('resize', () => { if (inChat) applyMobileChatCameraOffset(true); });
 
 if ('speechSynthesis' in window) { const lv = () => { cachedVoices = speechSynthesis.getVoices(); }; lv(); speechSynthesis.onvoiceschanged = lv; }
 function unlockAudio() {
-  if (!audioCtx) audioCtx = new AudioCtx();
-  if (audioCtx.state === 'suspended') audioCtx.resume();
+  if (!audioCtx) audioCtx = new AudioCtx(); if (audioCtx.state === 'suspended') audioCtx.resume();
   if ('speechSynthesis' in window) { cachedVoices = speechSynthesis.getVoices(); try { const w = new SpeechSynthesisUtterance(''); w.lang = 'zh-TW'; w.volume = 0; speechSynthesis.speak(w); } catch (e) {} }
 }
 function toggleAmbient() { unlockAudio(); ambientOn = !ambientOn; document.getElementById('bgm-btn').textContent = ambientOn ? '🔊 환경음' : '🔇 환경음'; if (ambientOn) startAmbientNoise(); else stopAmbientNoise(); }
@@ -179,8 +214,7 @@ function startAmbientNoise() {
   for (let i = 0; i < bs; i++) { const w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; d[i] = last * 2.4; }
   const src = audioCtx.createBufferSource(); src.buffer = buf; src.loop = true;
   const flt = audioCtx.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = (currentCity === 'kaohsiung' || currentCity === 'yilan' || currentCity === 'tamsui') ? 450 : 280;
-  ambientGain = audioCtx.createGain(); ambientGain.gain.value = 0.045;
-  src.connect(flt); flt.connect(ambientGain); ambientGain.connect(audioCtx.destination); src.start(); ambientNode = src;
+  ambientGain = audioCtx.createGain(); ambientGain.gain.value = 0.045; src.connect(flt); flt.connect(ambientGain); ambientGain.connect(audioCtx.destination); src.start(); ambientNode = src;
 }
 function stopAmbientNoise() { if (ambientNode) { try { ambientNode.stop(); } catch (e) {} ambientNode = null; } }
 
@@ -197,10 +231,7 @@ function playSfx(type) {
 }
 
 let fxCanvas = null, fxCtx = null, fxType = 'none', fxItems = [], fxRaf = null, fwTimer = 0;
-function ensureFxCanvas() {
-  if (fxCanvas) return; fxCanvas = document.createElement('canvas'); fxCanvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:22;pointer-events:none;';
-  document.body.appendChild(fxCanvas); fxCtx = fxCanvas.getContext('2d'); const rs = () => { fxCanvas.width = window.innerWidth; fxCanvas.height = window.innerHeight; }; rs(); window.addEventListener('resize', rs);
-}
+function ensureFxCanvas() { if (fxCanvas) return; fxCanvas = document.createElement('canvas'); fxCanvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:22;pointer-events:none;'; document.body.appendChild(fxCanvas); fxCtx = fxCanvas.getContext('2d'); const rs = () => { fxCanvas.width = window.innerWidth; fxCanvas.height = window.innerHeight; }; rs(); window.addEventListener('resize', rs); }
 function triggerWeatherEffect(type) {
   if (!type || type === 'none') return; ensureFxCanvas();
   if (type === 'clear') { fxType = 'none'; fxItems = []; fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height); showToast('☀️ 하늘이 맑게 개었어요!'); return; }
@@ -275,7 +306,19 @@ function speakPhraseByPhrase(bId, persona) {
   step(0);
 }
 function extractPhraseChunks(zh) { const p = zh.split(/[，。！？、⋯]+/).map(s => s.replace(/[「」『』]/g,'').trim()).filter(Boolean); return p.length > 1 ? p : [zh.replace(/[「」『』]/g,'').trim()]; }
-function extractKeyWords(zh) { const out = []; for (const [w,r,k] of MINI_DICT) if (zh.includes(w) && !out.some(f => f[0].includes(w))) { out.push([w,r,k]); if (out.length >= 4) break; } return out; }
+
+// ⭐ 문장 속 단어들을 왼쪽→오른쪽 등장 순서 그대로 중복 없이 최대 8개까지 추출!
+function extractKeyWords(zh) {
+  const found = []; let mask = zh;
+  for (const [w, r, k] of MINI_DICT) {
+    const idx = mask.indexOf(w);
+    if (idx !== -1) {
+      found.push({ idx, w, r, k });
+      mask = mask.slice(0, idx) + '＿'.repeat(w.length) + mask.slice(idx + w.length);
+    }
+  }
+  return found.sort((a, b) => a.idx - b.idx).slice(0, 8);
+}
 
 function makeFreshProg() { return { score: 0, words: [], m1: 0, m2: 0, m3: 0, m4: 0, m5: 0, m6: 0, hasItem: false, cols: [], quizMiss: {}, endingShown: false }; }
 const GameState = { nickname: '대만여행자', reviewBonus: 0, cities: {} };
@@ -413,7 +456,7 @@ function addBubble(who, persona, senderName, zh, read, ko, onDone = null, autoSp
   let strip = '';
   if (autoSpeak && (chunks.length > 1 || kws.length > 0)) {
     const cHtml = chunks.length > 1 ? chunks.map((c, i) => `<button class="p-chip" data-zh="${c.replace(/"/g,'&quot;')}" onclick="speakTW('${c.replace(/'/g,"\\'")}','${persona}',null,0.62)">${i+1}. ${c}</button>`).join('') : '';
-    const wHtml = kws.map(([w, r, k]) => `<button class="w-pill" onclick="openMiniCard('${w}','${r.replace(/'/g,"\\'")}','${k.replace(/'/g,"\\'")}','${persona}')"><b>${w}</b>${k} 🃏</button>`).join('');
+    const wHtml = kws.map(m => `<button class="w-pill" onclick="openMiniCard('${m.w}','${m.r.replace(/'/g,"\\'")}','${m.k.replace(/'/g,"\\'")}','${persona}')"><b>${m.w}</b>${m.k} 🃏</button>`).join('');
     strip = `<div class="phrase-strip">${cHtml}${wHtml}</div>`;
   }
   wrap.innerHTML = `<div class="bubble-sender">${senderName}</div><div class="bubble">
@@ -447,7 +490,7 @@ function setChoices(choices, quizKey = null) {
   });
 }
 function npcSay(persona, name, zh, read, ko, choices, quizKey = null) {
-  document.getElementById('chat-choices').innerHTML = `<div class="choice-cap" style="color:#d6b289;">🔊 말하는 중... (단어 칩 터치 → 즉석 카드 학습!)</div>`;
+  document.getElementById('chat-choices').innerHTML = `<div class="choice-cap" style="color:#d6b289;">🔊 말하는 중... (파란 단어 칩 터치 → 즉석 카드 학습!)</div>`;
   addBubble('npc', persona, name, zh, read, ko, () => { if (inChat) setChoices(choices, quizKey); });
 }
 
